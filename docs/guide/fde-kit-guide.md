@@ -313,19 +313,21 @@ against it (see section 6).
 ![Model Scout sequence: Claude for judgment, code for rules](diagrams/example-sequence.svg)
 
 1. **Requirements (Claude).** The use case, with PII removed, goes to Claude, which returns JSON:
-   task, languages, commercial use or not, a size limit, and up to two keywords.
+   task, languages, commercial use or not, a size limit, up to two keywords, and optionally one
+   alternative task (zero-shot classification when the categories are the team's own).
 2. **Check the requirements (code).** The task must be one the Hub knows. Languages must be real
    two-letter codes. The size must be a number. A bad task falls back to `text-generation`, with a
    warning in the output.
 3. **Search the Hub (connector).** One search by task and language, sorted by downloads. One more
-   by keyword if there is one. If the language filter finds fewer than 5 models, a wider search runs
+   by keyword if there is one, and one for the alternative task. If the language filter finds fewer than 5 models, a wider search runs
    and the extra results are flagged "language unverified". Models whose license tag is just `other`
    get one detail call each (at most 4) to find the real license name.
 4. **Filter and rank (code).** Drop models with the wrong task, a license that does not allow
    commercial use (when it is needed), too many parameters, or the wrong language. Flag gated models,
    licenses with extra conditions, unknown sizes and stale models. Rank by downloads, likes, language
-   match, keyword match and recent updates.
-5. **Explain (Claude).** The top 8 candidates go to Claude as facts only. It picks up to 5 and writes
+   match, keyword match and recent updates. Models for the alternative task are kept too.
+5. **Explain (Claude).** The top 20 candidates go to Claude as facts only, each with its task and the
+   tags that show what it does. It picks up to 5 real fits (fewer rather than pad the list) and writes
    a reason and risks for each.
 6. **Check the answer (code).** Any model id that was not in the candidate list is dropped and
    counted. If nothing valid comes back, the plain ranking is used instead.

@@ -1,17 +1,21 @@
 """Build docs/guide/fde-kit-guide.pdf from fde-kit-guide.md.
 
     cd docs/guide
-    npm install                      # once: mermaid-cli (set PUPPETEER_SKIP_DOWNLOAD=1 to reuse system Chrome)
+    npm install                      # once: mermaid + puppeteer (PUPPETEER_SKIP_DOWNLOAD=1 reuses system Chrome)
     pip install markdown pymupdf     # once
     python build.py                  # diagrams -> SVG, Markdown -> HTML, Chrome -> PDF, TOC page numbers
     python build.py --skip-diagrams  # reuse existing SVGs
     python build.py --png            # also write page previews to build/pages/ for checking
 
-Optional env: MMDC (path to an mmdc executable installed elsewhere, e.g. on another drive),
+Optional env: GUIDE_NODE_MODULES (node_modules installed elsewhere, e.g. on another drive),
 GUIDE_BUILD_DIR (scratch folder, default docs/guide/build), CHROME (browser path).
 
 Steps:
-1. Render diagrams/*.mmd to SVG with mermaid-cli (uses the installed Chrome via puppeteer.json).
+Colours and fonts come from docs/design/tokens.json (see docs/design/README.md); Inter and JetBrains Mono
+are embedded from docs/design/fonts, so the PDF looks the same on any machine.
+
+1. Render diagrams/*.mmd to SVG with Mermaid in the installed Chrome (render_diagrams.cjs), themed from
+   the tokens, after Inter has loaded, with Inter embedded in each SVG.
 2. Convert the Markdown to HTML, add a cover page and a table of contents.
 3. Print the HTML to PDF with headless Chrome (page numbers come from CSS @page margin boxes).
 4. Find the page of every heading in that PDF, write the numbers into the TOC, print again.
@@ -22,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import os
 import re
 import shutil
@@ -33,6 +38,10 @@ import markdown
 import pymupdf
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "design"))
+from design_tokens import font_face_css, get  # noqa: E402
+
+TOKENS_CSS = HERE.parent / "design" / "tokens.css"
 SRC = HERE / "fde-kit-guide.md"
 CSS = HERE / "guide.css"
 OUT_HTML = HERE / "fde-kit-guide.html"
@@ -58,31 +67,85 @@ def find_chrome() -> str:
     sys.exit("Chrome/Edge not found; set CHROME=<path to chrome executable>")
 
 
-def render_diagrams() -> None:
-    mmdc = Path(os.environ.get("MMDC") or HERE / "node_modules" / ".bin" / ("mmdc.cmd" if os.name == "nt" else "mmdc"))
-    if not mmdc.exists():
-        sys.exit("mermaid-cli missing: run `npm install` in docs/guide first (or set MMDC)")
+def mermaid_config() -> Path:
+    """mermaid.json (layout) plus a theme built from the design tokens, written to the build folder."""
+    cfg = json.loads((HERE / "mermaid.json").read_text(encoding="utf-8"))
+    c = lambda name: get(f"semantic.color.{name}")  # noqa: E731
+    d = lambda name: get(f"component.diagram.{name}")  # noqa: E731
+    cfg["theme"] = "base"
+    cfg["themeVariables"] = {
+        **cfg.get("themeVariables", {}),
+        "fontFamily": "Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": c("bg"),
+        "primaryColor": d("node-bg"),
+        "primaryBorderColor": d("node-border"),
+        "primaryTextColor": d("node-text"),
+        "secondaryColor": d("highlight-bg"),
+        "secondaryBorderColor": d("highlight-border"),
+        "secondaryTextColor": d("node-text"),
+        "tertiaryColor": c("surface-raised"),
+        "tertiaryBorderColor": d("node-border"),
+        "lineColor": d("edge"),
+        "textColor": c("text"),
+        "edgeLabelBackground": c("bg"),
+        "clusterBkg": c("surface"),
+        "clusterBorder": d("node-border"),
+        "actorBkg": d("highlight-bg"),
+        "actorBorder": d("highlight-border"),
+        "actorTextColor": d("node-text"),
+        "actorLineColor": d("node-border"),
+        "signalColor": c("text-muted"),
+        "signalTextColor": c("text"),
+        "labelBoxBkgColor": c("surface"),
+        "labelBoxBorderColor": d("node-border"),
+        "labelTextColor": c("text"),
+        "loopTextColor": c("text"),
+        "noteBkgColor": c("info-soft"),
+        "noteBorderColor": c("info"),
+        "noteTextColor": c("text"),
+        "activationBkgColor": c("surface-raised"),
+        "activationBorderColor": d("node-border"),
+        "sequenceNumberColor": c("on-accent"),
+    }
+    BUILD.mkdir(parents=True, exist_ok=True)
+    out = BUILD / "mermaid.theme.json"
+    out.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+    return out
+
+
+def font_css_file() -> Path:
+    """Inter as an embedded @font-face, for the diagram page and inside each SVG."""
+    out = BUILD / "mermaid.fonts.css"
+    out.write_text(font_face_css("Inter"), encoding="utf-8")
+    return out
+
+
+def render_diagrams(chrome: str) -> None:
+    node = shutil.which("node")
+    if not node:
+        sys.exit("Node.js missing: diagrams need node and `npm install` in docs/guide (or GUIDE_NODE_MODULES)")
+    modules = Path(os.environ.get("GUIDE_NODE_MODULES") or HERE / "node_modules")
+    if not (modules / "mermaid").exists():
+        sys.exit("mermaid missing: run `npm install` in docs/guide first (or set GUIDE_NODE_MODULES)")
+    # {{semantic.color.accent}}-style placeholders in the .mmd files become token values.
+    staged = BUILD / "diagrams"
+    staged.mkdir(parents=True, exist_ok=True)
+    sources = []
     for src in sorted((HERE / "diagrams").glob("*.mmd")):
-        out = src.with_suffix(".svg")
-        subprocess.run(
-            [
-                str(mmdc),
-                "-q",
-                "-i",
-                str(src),
-                "-o",
-                str(out),
-                "-c",
-                "mermaid.json",
-                "-p",
-                "puppeteer.json",
-                "-b",
-                "white",
-            ],
-            cwd=HERE,
-            check=True,
-        )
-        print(f"diagram: {out.name}")
+        text = re.sub(r"\{\{([a-z0-9.\-]+)\}\}", lambda m: get(m.group(1)), src.read_text(encoding="utf-8"))
+        (staged / src.name).write_text(text, encoding="utf-8")
+        sources.append(str(staged / src.name))
+    env = {**os.environ, "GUIDE_NODE_MODULES": str(modules)}
+    cmd = [
+        node,
+        str(HERE / "render_diagrams.cjs"),
+        str(mermaid_config()),
+        str(font_css_file()),
+        chrome,
+        str(HERE / "diagrams"),
+        *sources,
+    ]
+    subprocess.run(cmd, cwd=HERE, env=env, check=True)
 
 
 def slugify(text: str) -> str:
@@ -125,7 +188,9 @@ def build_html(page_numbers: dict[str, int] | None = None) -> tuple[str, list[tu
     doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>fde-kit: the learning guide</title>
-<style>{CSS.read_text(encoding="utf-8")}</style></head>
+<style>{font_face_css("Inter", "JetBrains Mono")}
+{TOKENS_CSS.read_text(encoding="utf-8")}
+{CSS.read_text(encoding="utf-8")}</style></head>
 <body>
 <section class="cover">
   <div class="cover-kicker">Learning guide</div>
@@ -195,9 +260,9 @@ def main() -> int:
     ap.add_argument("--png", action="store_true", help="write page previews to build/pages/")
     args = ap.parse_args()
 
-    if not args.skip_diagrams:
-        render_diagrams()
     chrome = find_chrome()
+    if not args.skip_diagrams:
+        render_diagrams(chrome)
     BUILD.mkdir(parents=True, exist_ok=True)
 
     # Pass 1: placeholder page numbers.

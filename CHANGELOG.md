@@ -27,6 +27,16 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   the old, cheaper behaviour for APIs that always honour the page size); offset advances by items received.
 - Package metadata: single-sourced version, project URLs, PEP 639 license fields, `py.typed`.
 
+### Changed (visuals)
+- Design tokens in `docs/design/` (built with the ui-ux-pro-max design-system skill). They cover slate
+  neutrals, Inter and JetBrains Mono (embedded, OFL), semantic colours and a blue accent, in light and dark.
+  `check_contrast.py` confirms that all 74 text pairs meet WCAG AA.
+- The README demo, the guide PDF and the guide diagrams now draw from the tokens. Diagrams render after
+  Inter loads (`render_diagrams.cjs` replaces mermaid-cli), so labels are no longer clipped. The command,
+  error and success nodes use the accent and semantic colours, each with a text label.
+- New repo banner (`docs/images/banner-{dark,light}-1280x640.png`, from `make_banner.py`) for the GitHub
+  social preview and the README header.
+
 ### Fixed
 - Model Scout example: the real-Claude 12-case pass rate went from 16.7% to 91.7% (judge 0.54 -> 0.81;
   0.71 and 66.7% when the new outputs are scored with the old rubric). Causes fixed: the rationale step saw

@@ -16,6 +16,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design"))
+from design_tokens import font_face_css, get
+
 OUT = Path(__file__).with_name("demo.svg")
 FONT = 14
 LINE = 20
@@ -23,9 +26,11 @@ CHAR_W = 8.4
 PAD = 20
 TITLE_H = 34
 
-# Slate neutrals, semantic colours, blue accent (dark terminal).
-BG, FG, DIM = "#0f172a", "#e2e8f0", "#94a3b8"
-COLOURS = {"ok": "#4ade80", "warn": "#facc15", "fail": "#f87171", "accent": "#60a5fa"}
+# Colours from docs/design/tokens.json (component.terminal): slate neutrals, semantic colours, blue accent.
+BG, CHROME, FG, DIM = (get(f"component.terminal.{k}") for k in ("bg", "chrome", "text", "dim"))
+COLOURS = {k: get(f"component.terminal.{k}") for k in ("ok", "warn", "fail")} | {
+    "accent": get("component.terminal.prompt")
+}
 
 
 def run(args: list[str], cwd: Path) -> str:
@@ -59,14 +64,14 @@ def colour_line(line: str) -> str:
 def _colour(line: str) -> str:
     esc = html.escape(line)
     if line.startswith("$ "):
-        return f'<tspan fill="{COLOURS["accent"]}">$</tspan> <tspan font-weight="bold">{esc[2:]}</tspan>'
-    esc = re.sub(r"^\[ ok \]", f'<tspan fill="{COLOURS["ok"]}" font-weight="bold">[ ok ]</tspan>', esc)
-    esc = re.sub(r"^\[warn\]", f'<tspan fill="{COLOURS["warn"]}" font-weight="bold">[warn]</tspan>', esc)
-    esc = re.sub(r"^\[FAIL\]", f'<tspan fill="{COLOURS["fail"]}" font-weight="bold">[FAIL]</tspan>', esc)
-    esc = re.sub(r"^created", f'<tspan fill="{COLOURS["ok"]}" font-weight="bold">created</tspan>', esc)
+        return f'<tspan fill="{COLOURS["accent"]}">$</tspan> <tspan font-weight="600">{esc[2:]}</tspan>'
+    esc = re.sub(r"^\[ ok \]", f'<tspan fill="{COLOURS["ok"]}" font-weight="600">[ ok ]</tspan>', esc)
+    esc = re.sub(r"^\[warn\]", f'<tspan fill="{COLOURS["warn"]}" font-weight="600">[warn]</tspan>', esc)
+    esc = re.sub(r"^\[FAIL\]", f'<tspan fill="{COLOURS["fail"]}" font-weight="600">[FAIL]</tspan>', esc)
+    esc = re.sub(r"^created", f'<tspan fill="{COLOURS["ok"]}" font-weight="600">created</tspan>', esc)
     esc = re.sub(r"(# .*)$", rf'<tspan fill="{DIM}">\1</tspan>', esc)
     if line.startswith("next steps") or re.match(r"^\d+ error", line):
-        esc = f'<tspan font-weight="bold">{esc}</tspan>'
+        esc = f'<tspan font-weight="600">{esc}</tspan>'
     return esc
 
 
@@ -86,14 +91,16 @@ def main() -> None:
     )
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"
      role="img" aria-label="Terminal: fde-kit new scaffolds a repo, fde-kit doctor checks it">
-<rect width="{width}" height="{height}" rx="10" fill="{BG}"/>
-<rect width="{width}" height="{TITLE_H}" rx="10" fill="#1e293b"/>
-<rect y="{TITLE_H - 10}" width="{width}" height="10" fill="#1e293b"/>
-<circle cx="20" cy="17" r="6" fill="#f87171"/><circle cx="40" cy="17" r="6" fill="#facc15"/>
-<circle cx="60" cy="17" r="6" fill="#4ade80"/>
-<text x="{width / 2}" y="22" fill="{DIM}" font-family="Inter, system-ui, sans-serif" font-size="13"
-      text-anchor="middle">fde-kit</text>
-<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="{FONT}" fill="{FG}">
+<title>fde-kit new scaffolds a customer repo; fde-kit doctor checks it</title>
+<style>{font_face_css("JetBrains Mono")}</style>
+<rect width="{width}" height="{height}" rx="12" fill="{BG}"/>
+<rect width="{width}" height="{TITLE_H}" rx="12" fill="{CHROME}"/>
+<rect y="{TITLE_H - 12}" width="{width}" height="12" fill="{CHROME}"/>
+<g aria-hidden="true"><circle cx="20" cy="17" r="6" fill="{COLOURS["fail"]}"/>
+<circle cx="40" cy="17" r="6" fill="{COLOURS["warn"]}"/><circle cx="60" cy="17" r="6" fill="{COLOURS["ok"]}"/></g>
+<text x="{width / 2}" y="22" fill="{DIM}" font-family="{get("semantic.font.mono")}" font-size="13"
+      font-weight="500" text-anchor="middle">fde-kit</text>
+<g font-family="{get("semantic.font.mono")}" font-size="{FONT}" fill="{FG}">
 {body}
 </g>
 </svg>

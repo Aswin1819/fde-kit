@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark-1280x640.png">
+  <img alt="fde-kit: one command scaffolds a customer integration repo" src="docs/images/banner-light-1280x640.png">
+</picture>
+
 # fde-kit
 
 [![ci](https://github.com/Aswin1819/fde-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Aswin1819/fde-kit/actions/workflows/ci.yml)
@@ -122,7 +127,8 @@ The license and grounding guarantees are enforced in code and do not depend on t
 | `docs/LEARNING.md` | reading order, design decisions, exercises |
 | `docs/DECISIONS.md` | scored decisions (target API, templating, eval stack, LLM backends) |
 | `docs/guide/` | the learning guide (`fde-kit-guide.pdf`) and its reproducible build |
-| `docs/images/` | the README demo and the script that renders it from a real CLI run |
+| `docs/images/` | the README demo (rendered from a real CLI run) and the banner, with the scripts that draw them |
+| `docs/design/` | design tokens (slate, Inter, semantic colours, blue accent), fonts and a WCAG contrast check |
 
 ## Development
 

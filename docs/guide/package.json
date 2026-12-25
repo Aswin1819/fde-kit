@@ -1,8 +1,9 @@
 {
   "name": "fde-kit-guide-build",
   "private": true,
-  "description": "Build tooling for the fde-kit learning guide PDF (diagrams only).",
+  "description": "Build tooling for the fde-kit learning guide PDF (diagrams only; render_diagrams.cjs).",
   "devDependencies": {
-    "@mermaid-js/mermaid-cli": "^11.4.0"
+    "mermaid": "^11.14.0",
+    "puppeteer": "^25.0.0"
   }
 }

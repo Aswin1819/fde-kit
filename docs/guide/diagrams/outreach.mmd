@@ -22,3 +22,7 @@ flowchart LR
   end
   PREP --> BUILD
   BUILD -- "yes" --> SEND
+  classDef cmd fill:{{component.diagram.highlight-bg}},stroke:{{component.diagram.highlight-border}},stroke-width:1.5px,color:{{semantic.color.text}}
+  classDef human fill:{{semantic.color.warning-soft}},stroke:{{semantic.color.warning}},color:{{semantic.color.text}}
+  class D cmd
+  class I human

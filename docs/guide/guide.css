@@ -1,61 +1,72 @@
+/* Colours and fonts: docs/design/tokens.css (inlined before this file by build.py). @page margin boxes
+   do not inherit custom properties, so their values repeat the tokens: text-subtle and text-muted. */
 @page {
   size: A4;
   margin: 18mm 17mm 20mm 17mm;
-  @bottom-center { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #777; }
-  @bottom-right { content: "fde-kit learning guide"; font: 8pt "Segoe UI", Arial, sans-serif; color: #aaa; }
+  @bottom-center { content: counter(page); font: 500 9pt Inter, sans-serif; color: #475569; }
+  @bottom-right { content: "fde-kit learning guide"; font: 8pt Inter, sans-serif; color: #475569; }
 }
 @page :first { margin: 0; @bottom-center { content: none; } @bottom-right { content: none; } }
 
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55;
-       color: #1d1d1f; margin: 0; }
+body { font-family: var(--font-sans); font-size: 10.5pt; line-height: 1.55; color: var(--color-text); margin: 0;
+       font-feature-settings: "cv11", "ss01"; }
 
-/* Cover */
-.cover { height: 297mm; padding: 55mm 22mm 0 22mm; background: #1f3a5f; color: #fff; break-after: page; }
-.cover-kicker { text-transform: uppercase; letter-spacing: 0.18em; font-size: 10pt; color: #9fc0e8; }
-.cover h1 { font-size: 54pt; margin: 6mm 0 4mm; font-weight: 700; letter-spacing: -0.02em; }
-.cover-sub { font-size: 15pt; line-height: 1.45; color: #e3ecf7; margin: 0 0 14mm; }
-.cover-list { font-size: 11.5pt; line-height: 1.9; color: #d0deef; padding-left: 5mm; }
-.cover-meta { position: absolute; bottom: 25mm; font-size: 10pt; color: #9fc0e8; }
+/* Cover: slate-900 with the blue accent */
+.cover { position: relative; height: 297mm; padding: 55mm 22mm 0 22mm; background: var(--primitive-color-slate-900);
+         color: var(--primitive-color-white); break-after: page; }
+.cover::before { content: ""; position: absolute; left: 22mm; top: 44mm; width: 18mm; height: 2mm;
+                 background: var(--primitive-color-blue-400); border-radius: 1mm; }
+.cover-kicker { text-transform: uppercase; letter-spacing: 0.16em; font-size: 10pt; font-weight: 600;
+                color: var(--primitive-color-blue-300); }
+.cover h1 { font-size: 54pt; margin: 6mm 0 4mm; font-weight: 700; letter-spacing: -0.03em; }
+.cover-sub { font-size: 15pt; line-height: 1.45; color: var(--primitive-color-slate-200); margin: 0 0 14mm; }
+.cover-list { font-size: 11.5pt; line-height: 1.9; color: var(--primitive-color-slate-300); padding-left: 5mm; }
+.cover-list li::marker { color: var(--primitive-color-blue-400); }
+.cover-meta { position: absolute; bottom: 25mm; font-size: 10pt; color: var(--primitive-color-slate-400); }
 
 /* Table of contents */
 .toc { break-after: page; }
-.toc-title { font-size: 22pt; margin: 0 0 6mm; color: #1f3a5f; }
+.toc-title { font-size: 22pt; margin: 0 0 6mm; color: var(--color-text); letter-spacing: -0.02em; }
 .toc-list { list-style: none; padding: 0; margin: 0; }
 .toc-list li a { display: flex; align-items: baseline; color: inherit; text-decoration: none; }
 .toc-l2 { font-weight: 600; margin-top: 1.8mm; font-size: 10.5pt; }
-.toc-l3 { padding-left: 7mm; font-size: 9.3pt; color: #444; margin-top: 0; line-height: 1.45; }
-.toc-dots { flex: 1; border-bottom: 1px dotted #bbb; margin: 0 2mm; transform: translateY(-3px); }
+.toc-l3 { padding-left: 7mm; font-size: 9.3pt; color: var(--color-text-muted); margin-top: 0; line-height: 1.45; }
+.toc-dots { flex: 1; border-bottom: 1px dotted var(--color-border-strong); margin: 0 2mm; transform: translateY(-3px); }
 .toc-page { min-width: 8mm; text-align: right; font-variant-numeric: tabular-nums; }
-.marker { color: #fff; font-size: 1pt; }
+.marker { color: var(--color-bg); font-size: 1pt; }
 
 /* Body */
-h2 { break-before: page; font-size: 19pt; color: #1f3a5f; margin: 0 0 4mm; padding-bottom: 2mm;
-     border-bottom: 2px solid #d6e2f0; }
-h3 { font-size: 13pt; color: #1f3a5f; margin: 6mm 0 2mm; break-after: avoid; }
+h2 { break-before: page; font-size: 19pt; font-weight: 700; letter-spacing: -0.02em; color: var(--color-text);
+     margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1px solid var(--color-border); }
+h2::before { content: ""; display: block; width: 12mm; height: 1.4mm; margin-bottom: 3mm;
+             background: var(--color-accent); border-radius: 0.7mm; }
+h3 { font-size: 13pt; font-weight: 600; color: var(--color-text); margin: 6mm 0 2mm; break-after: avoid; }
 p { margin: 0 0 3mm; }
 ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
 li { margin-bottom: 1mm; }
-strong { color: #111; }
-a { color: #1f5fa8; text-decoration: none; }
+strong { color: var(--color-text); font-weight: 600; }
+a { color: var(--color-accent); text-decoration: none; }
 
-code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; font-size: 9pt; background: #f1f4f8;
-       padding: 0.2mm 1mm; border-radius: 2px; }
-pre { background: #f6f8fb; border: 1px solid #e2e8f0; border-left: 3px solid #1f3a5f; padding: 3mm 4mm;
-      border-radius: 3px; white-space: pre-wrap; word-break: break-word; break-inside: avoid; margin: 0 0 4mm; }
-pre code { background: none; padding: 0; font-size: 8.6pt; line-height: 1.45; }
+code { font-family: var(--font-mono); font-size: 8.6pt; background: var(--color-surface-raised);
+       padding: 0.2mm 1mm; border-radius: var(--primitive-radius-sm); }
+pre { background: var(--color-surface); border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent);
+      padding: 3mm 4mm; border-radius: var(--primitive-radius-sm); white-space: pre-wrap; word-break: break-word;
+      break-inside: avoid; margin: 0 0 4mm; }
+pre code { background: none; padding: 0; font-size: 8.3pt; line-height: 1.5; }
 
-table { width: 100%; border-collapse: collapse; margin: 1mm 0 4.5mm; font-size: 9.2pt; break-inside: auto; }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 4.5mm; font-size: 9.2pt; break-inside: auto;
+        font-variant-numeric: tabular-nums; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
-th { background: #eaf0f7; color: #1f3a5f; text-align: left; font-weight: 600; }
-th, td { border: 1px solid #d5dde8; padding: 1.4mm 2.2mm; vertical-align: top; }
-td code, th code { font-size: 8.3pt; word-break: break-word; }
+th { background: var(--color-surface-raised); color: var(--color-text); text-align: left; font-weight: 600; }
+th, td { border: 1px solid var(--color-border); padding: 1.4mm 2.2mm; vertical-align: top; }
+td code, th code { font-size: 8pt; word-break: break-word; }
 
 figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; }
 figure img { max-width: 100%; max-height: 205mm; }
-figcaption { font-size: 9pt; color: #555; margin-top: 2mm; font-style: italic; }
+figcaption { font-size: 9pt; color: var(--color-text-muted); margin-top: 2mm; }
 
 /* Give the tall sequence diagram a page of its own. */
 h3#how-one-request-flows { break-before: page; margin-top: 0; }

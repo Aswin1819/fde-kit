@@ -5,3 +5,9 @@ flowchart TD
   C -- yes --> D["Copy templates/customer/<br/>rename paths: dot-github → .github,<br/>__PACKAGE__ → acme_ai_fde"]
   D --> E["In every text file, replace the 7 tokens<br/>__CUSTOMER__ __SLUG__ __PACKAGE__ __CLASS__<br/>__ENV_PREFIX__ __DATE__ __KIT_VERSION__"]
   E --> F["43 files written · optional git init<br/>print next steps: pytest, run_evals.py, doctor"]
+  classDef cmd fill:{{component.diagram.highlight-bg}},stroke:{{component.diagram.highlight-border}},stroke-width:1.5px,color:{{semantic.color.text}}
+  classDef bad fill:{{semantic.color.error-soft}},stroke:{{semantic.color.error}},color:{{semantic.color.text}}
+  classDef good fill:{{semantic.color.success-soft}},stroke:{{semantic.color.success}},color:{{semantic.color.text}}
+  class A cmd
+  class X bad
+  class F good

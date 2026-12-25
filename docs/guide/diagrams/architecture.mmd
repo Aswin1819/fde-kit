@@ -18,3 +18,7 @@ flowchart TB
   CONN <--> API[("Customer's public API")]
   LLM <--> CLAUDE[("Claude")]
   REPO --> CI["GitHub Actions<br/>tests + eval gate"]
+  classDef cmd fill:{{component.diagram.highlight-bg}},stroke:{{component.diagram.highlight-border}},stroke-width:1.5px,color:{{semantic.color.text}}
+  classDef ext fill:{{semantic.color.surface-raised}},stroke:{{semantic.color.border-strong}},color:{{semantic.color.text}}
+  class NEW,DOC cmd
+  class API,CLAUDE,CI ext
