@@ -1,0 +1,114 @@
+/* Design Tokens - Auto-generated */
+/* Do not edit directly - modify tokens.json instead */
+
+/* === PRIMITIVES === */
+:root {
+  --primitive-color-slate-50: #F8FAFC;
+  --primitive-color-slate-100: #F1F5F9;
+  --primitive-color-slate-200: #E2E8F0;
+  --primitive-color-slate-300: #CBD5E1;
+  --primitive-color-slate-400: #94A3B8;
+  --primitive-color-slate-500: #64748B;
+  --primitive-color-slate-600: #475569;
+  --primitive-color-slate-700: #334155;
+  --primitive-color-slate-800: #1E293B;
+  --primitive-color-slate-900: #0F172A;
+  --primitive-color-slate-950: #020617;
+  --primitive-color-blue-50: #EFF6FF;
+  --primitive-color-blue-100: #DBEAFE;
+  --primitive-color-blue-300: #93C5FD;
+  --primitive-color-blue-400: #60A5FA;
+  --primitive-color-blue-500: #3B82F6;
+  --primitive-color-blue-600: #2563EB;
+  --primitive-color-blue-700: #1D4ED8;
+  --primitive-color-green-50: #F0FDF4;
+  --primitive-color-green-400: #4ADE80;
+  --primitive-color-green-600: #16A34A;
+  --primitive-color-green-700: #15803D;
+  --primitive-color-amber-50: #FFFBEB;
+  --primitive-color-amber-400: #FBBF24;
+  --primitive-color-amber-600: #D97706;
+  --primitive-color-amber-700: #B45309;
+  --primitive-color-red-50: #FEF2F2;
+  --primitive-color-red-400: #F87171;
+  --primitive-color-red-600: #DC2626;
+  --primitive-color-red-700: #B91C1C;
+  --primitive-color-sky-50: #F0F9FF;
+  --primitive-color-sky-400: #38BDF8;
+  --primitive-color-sky-600: #0284C7;
+  --primitive-color-sky-700: #0369A1;
+  --primitive-color-white: #FFFFFF;
+  --primitive-font-sans: Inter, ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --primitive-font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  --primitive-radius-sm: 4px;
+  --primitive-radius-md: 8px;
+  --primitive-radius-lg: 12px;
+}
+
+/* === SEMANTIC === */
+:root {
+  --color-bg: #FFFFFF;
+  --color-surface: #F8FAFC;
+  --color-surface-raised: #F1F5F9;
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-text: #0F172A;
+  --color-text-muted: #334155;
+  --color-text-subtle: #475569;
+  --color-accent: #2563EB;
+  --color-accent-strong: #1D4ED8;
+  --color-accent-soft: #EFF6FF;
+  --color-on-accent: #FFFFFF;
+  --color-success: #15803D;
+  --color-success-soft: #F0FDF4;
+  --color-warning: #B45309;
+  --color-warning-soft: #FFFBEB;
+  --color-error: #B91C1C;
+  --color-error-soft: #FEF2F2;
+  --color-info: #0369A1;
+  --color-info-soft: #F0F9FF;
+  --font-sans: Inter, ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+}
+
+/* === COMPONENTS === */
+:root {
+  --terminal-bg: #0F172A;
+  --terminal-chrome: #1E293B;
+  --terminal-text: #E2E8F0;
+  --terminal-dim: #94A3B8;
+  --terminal-prompt: #60A5FA;
+  --terminal-ok: #4ADE80;
+  --terminal-warn: #FBBF24;
+  --terminal-fail: #F87171;
+  --diagram-node-bg: #F8FAFC;
+  --diagram-node-border: #CBD5E1;
+  --diagram-node-text: #0F172A;
+  --diagram-edge: #64748B;
+  --diagram-highlight-bg: #EFF6FF;
+  --diagram-highlight-border: #2563EB;
+}
+
+/* === DARK MODE === */
+.dark {
+  --color-bg: #020617;
+  --color-surface: #0F172A;
+  --color-surface-raised: #1E293B;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-text: #F1F5F9;
+  --color-text-muted: #94A3B8;
+  --color-text-subtle: #94A3B8;
+  --color-accent: #60A5FA;
+  --color-accent-strong: #93C5FD;
+  --color-accent-soft: #1E293B;
+  --color-on-accent: #020617;
+  --color-success: #4ADE80;
+  --color-success-soft: #1E293B;
+  --color-warning: #FBBF24;
+  --color-warning-soft: #1E293B;
+  --color-error: #F87171;
+  --color-error-soft: #1E293B;
+  --color-info: #38BDF8;
+  --color-info-soft: #1E293B;
+}
