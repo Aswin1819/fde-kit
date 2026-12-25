@@ -101,3 +101,19 @@ Details that matter:
   turns off CLAUDE.md, hooks, plugins and MCP while keeping auth.
 - Calls are capped per process (`FDE_MAX_LLM_CALLS`, default 50); the example's real run uses 12 cases (~36 calls).
 - CI never selects it; deployed systems must use an API key. The README and runbook say so.
+
+## D10. Fixing a 16.7% real-Claude pass rate: product first, grader second
+
+The first 12-case real-Claude run passed 2 of 12 cases (judge 0.54). Options, scored 1-5 on honesty,
+user value and effort:
+
+| Option | Honesty | User value | Effort | Total |
+|---|---|---|---|---|
+| Lower the judge threshold from 0.75 to 0.5 | 1 | 1 | 5 | 7 |
+| Fix the causes in the product (pool size, zero-shot path, prompt), the scoring bug and the two wrong gold labels; keep the threshold | 5 | 5 | 3 | 13 |
+| Same, plus define the rubric's missing 2 and 4 levels, and re-score with the old rubric to show the split | 5 | 5 | 3 | 13 + attribution |
+
+Chosen: the third. The threshold stays at 0.75 (a 4 on the 1-5 scale). The rubric only gained anchors for
+the levels it already scored on; the old-rubric re-score (judge 0.71, 8 of 12 cases) is reported next to
+the new one (0.81, 11 of 12) so nobody has to trust the grader change. Gold labels changed only where they
+contradicted the written requirements rule (no language stated -> empty list).

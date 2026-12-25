@@ -48,29 +48,48 @@ license decision made by code and the evidence linked.
 | F8 | List without `cardData`; fetch details only for `license:other` | Allow `expand[]=cardData.license` (sub-field selection) |
 
 ## Metrics
-Two runs. The **24-case** run (`evals/reports/latest.md`, 2026-12-24) used the offline fake LLM and recorded Hub responses.
-The **12-case real-Claude** run (`evals/reports/claude_code/latest.md`, 2026-12-25) used real Claude through the
-developer's Claude Code subscription (`opus` for the steps, `sonnet` as judge, 36 calls). It is a small sample:
-read it as a direction, not a precise score. Deployed use would run on the Claude API with a key.
+Two kinds of run. The **24-case** run (`evals/reports/latest.md`) uses the offline fake LLM and recorded Hub
+responses. The **12-case real-Claude** runs (`evals/reports/claude_code/latest.md`) use real Claude through
+the developer's Claude Code subscription (`opus` for the steps, `sonnet` as judge, 36 calls per run). Twelve
+cases is a small sample: read those numbers as a direction, not a precise score. Deployed use would run on
+the Claude API with a key.
 
-| Metric | Fake LLM, 24 cases | Real Claude, 12 cases | Target |
+| Metric | Fake LLM, 24 cases | Real Claude, 12 cases: first run -> after fixes | Target |
 |---|---|---|---|
-| Recommended models unusable commercially: naive -> Scout | 11.4% -> **0.0%** (105 models) | 16.4% -> **0.0%** (48 models) | 0% |
-| Recommended models tagged with requested language: naive -> Scout | 27.3% -> **60.0%** (55 models) | 31.4% -> **68.8%** (32 models) | > naive |
-| Invented model ids | 0 | 0 | 0 |
-| Requirements: task exact match | 75.0% | **100%** | >= 90% |
-| Requirements: languages / commercial / size cap | 91.7% / 95.8% / 100% | 91.7% / 100% / 100% | - |
-| Judge usefulness (0-1) | 1.0 (fake judge, means little) | **0.54** (Claude judge) | >= 0.75 per case |
-| End-to-end case pass rate (all scorers) | 54.2% | **16.7%** (2 of 12) | gate 50% |
-| Errors / latency p50 | 0 / - | 0 / 37.5 s per case | 0 |
-| Hub calls per run | 2-4 | not measured | <= 6 |
+| Recommended models unusable commercially: naive -> Scout | 11.4% -> **0.0%** (105 models) | 16.4% -> **0.0%** (47 models) | 0% |
+| Recommended models tagged with requested language: naive -> Scout | 27.3% -> **60.0%** (55 models) | 31.4% -> **63.3%** (30 models) | > naive |
+| Invented model ids | 0 | 0 -> 0 | 0 |
+| Requirements: task exact match | 75.0% | 100% -> **100%** | >= 90% |
+| Requirements: languages / commercial / size cap | 100% / 95.8% / 100% | 91.7% / 100% / 100% -> **100% / 100% / 100%** | - |
+| Judge usefulness (0-1) | 1.0 (fake judge, means little) | 0.54 -> **0.81** (Claude judge) | >= 0.75 per case |
+| End-to-end case pass rate (all scorers) | 70.8% | 16.7% -> **91.7%** (11 of 12) | gate 50% |
+| Errors / median time per case | 0 / - | 0 / 37.5 s -> 0 / **19.2 s** | 0 |
 
-What the real run says: Claude fixed the requirements step (every task right, up from 75%). The case pass rate
-fell because the real judge is strict where the fake one was not. In 9 of the 10 failures the judge said the
-shortlist holds models of the right Hub `pipeline_tag` that do the wrong job, for example sentiment models
-for an "urgency" or "fraud" classifier. `pipeline_tag` is too coarse to find models for a specific job
-(most `text-classification` downloads are sentiment models), so the shortlist step needs a second search pass
-on task keywords before it is useful. That is the next fix, and the 0% license and 0 invented-id results do not depend on it.
+### Why the first real run scored 16.7%, and what changed
+I checked the gates, the prompts and the judge separately. Four causes were real:
+
+1. **The shortlist step only saw the 8 most-downloaded candidates.** For "triage German tickets by urgency"
+   those are sentiment models, so Claude could only choose between wrong jobs. The pool is now 20, and each
+   candidate carries its task, a few tags and training datasets that show what it actually does.
+2. **No search path for the team's own categories.** Urgency, queue routing and fraud are not standard
+   labels, and `text-classification` downloads are dominated by sentiment models. The requirements step can
+   now add `zero-shot-classification` as an alternative task (NLI models take arbitrary labels without
+   training data), and the prompt asks for fewer, real fits rather than a padded list of five.
+3. **A scoring bug.** The language check read the shortlist's display list, cut to 8 tags, so a model tagged
+   with 100 languages "did not support" Portuguese. It now uses the full-tag check made during ranking.
+4. **Two gold labels contradicted the spec.** uc-13 and uc-16 state no language, and the requirements rule
+   says to leave languages empty then; the gold said English. Both now expect an empty list.
+
+The judge rubric was also under-specified: it defined scores 5, 3 and 1, while passing needs a 4. It now
+defines all five levels and judges fit to the job first. To keep the comparison honest, I re-scored the new
+shortlists with the **old** rubric: judge mean 0.71 and 8 of 12 cases pass. So of the 0.54 -> 0.81 judge
+gain, about 0.17 comes from the product fixes and about 0.10 from the clearer rubric. The overall pass rate
+would be 66.7% under the old rubric and is 91.7% under the new one.
+
+Latency fell from 37.5 s to 19.2 s per case without a latency-specific change. The first run competed with
+other sessions on the same subscription and fetched more Hub responses live; treat the drop as noise, not a fix.
+The one remaining failure (uc-11, Hindi tweets) is a real one: the judge noted that a multilingual model was
+presented as supporting Hindi without a Hindi tag.
 
 ## What I'd do in week 1 as your FDE
 1. **Days 1-2, listen:** read the last 50 forum/GitHub issues tagged "API" and sit in on 3 calls with teams integrating the Hub, to rank F1-F8 by how often they bite.
@@ -78,8 +97,8 @@ on task keywords before it is useful. That is the next fix, and the 0% license a
 3. **Day 5, measure:** turn this repo's 24-case eval into a public regression suite for the list endpoint, run nightly, so silent behaviour changes surface as a failing check instead of a support thread.
 
 ## Limitations (honest)
-- Real-Claude numbers come from a 12-case sample on the developer's Claude Code subscription (local testing). The Claude API path is unit-tested against stubs only; a keyed run on all 24 cases is the next step before raising the gate.
-- The shortlist is the weak layer: with a strict judge only 2 of 12 cases pass, because `pipeline_tag` search returns models that do a different job (see Metrics).
+- Real-Claude numbers come from a 12-case sample on the developer's Claude Code subscription (local testing), judged by one Claude judge without a human spot-check yet. The Claude API path is unit-tested against stubs only; a keyed run on all 24 cases, plus a human read of 10 judged shortlists, comes before raising the gate.
+- The rubric changed between the two real runs (see Metrics); both numbers are reported.
 - Language verification relies on repo tags; untagged models are flagged "language unverified", not tested.
 - The license policy is an engineering triage, not legal advice; "conditional" licenses are flagged for review.
 - 60% language match is limited by Hub tagging (many strong multilingual models are untagged), not by the query.

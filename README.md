@@ -85,14 +85,16 @@ in the wrong language and under licenses you cannot ship.
 | Metric | Naive integration | Model Scout |
 |---|---|---|
 | Recommended models you cannot use commercially | 11.4% (24 cases) / 16.4% (12 cases) | **0.0%** in both |
-| Recommended models tagged with the requested language | 27.3% / 31.4% | **60.0% / 68.8%** |
+| Recommended models tagged with the requested language | 27.3% / 31.4% | **60.0% / 63.3%** |
 | Invented model ids | n/a | 0 |
 
-On real Claude (12 cases, Claude Code subscription, `opus` steps, `sonnet` judge) the requirements step got
-every task right (100%, against 75% for the offline fake). The case pass rate is honest and low: a strict
-Claude judge passed 2 of 12 shortlists, because search by Hub `pipeline_tag` returns models that do a
-different job (sentiment models for an "urgency" classifier). The license and grounding guarantees are
-enforced in code and do not depend on the model. Full numbers: the example's
+On real Claude (12 cases, Claude Code subscription, `opus` steps, `sonnet` judge), the first run passed
+only 2 of 12 cases: the requirements were perfect, but the shortlists held popular models that do a
+different job (sentiment models for an "urgency" classifier). Fixing the causes (a candidate pool that was
+too small, no zero-shot path for a team's own categories, a scoring bug, two wrong gold labels and an
+under-specified judge rubric) took it to **11 of 12 (91.7%)**, judge score 0.54 -> 0.81. Re-scored with the
+old rubric, the new shortlists still pass 8 of 12, so most of the gain is the product, not the grader.
+The license and grounding guarantees are enforced in code and do not depend on the model. Full numbers: the example's
 [deployment memo](examples/hf-model-scout/docs/DEPLOYMENT_MEMO.md).
 
 ## What `fde-kit new` generates

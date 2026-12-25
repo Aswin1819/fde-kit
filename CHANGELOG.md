@@ -28,6 +28,12 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Package metadata: single-sourced version, project URLs, PEP 639 license fields, `py.typed`.
 
 ### Fixed
+- Model Scout example: the real-Claude 12-case pass rate went from 16.7% to 91.7% (judge 0.54 -> 0.81;
+  0.71 and 66.7% when the new outputs are scored with the old rubric). Causes fixed: the rationale step saw
+  only the 8 most-downloaded candidates (now 20, with task, tags and training datasets); no
+  `zero-shot-classification` path for a team's own categories (new `alt_tasks`); the language scorer read a
+  display list cut to 8 tags; two gold labels expected English where none was stated; the judge rubric had no
+  anchors for scores 2 and 4. See `docs/DECISIONS.md` D10.
 - Pagination silently truncated results when the server capped the page size, and looped forever on a
   repeated cursor; a next link to another host is now refused (it would have carried the auth headers).
 - POST/PATCH without an idempotency key were retried after a 5xx or timeout (possible duplicate writes).

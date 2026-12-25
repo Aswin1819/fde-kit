@@ -497,47 +497,61 @@ The scores are split so that a failure points at its cause.
 | Layer | Metric | Value (fake LLM) |
 |---|---|---|
 | Requirements (LLM step) | task exact match | 75.0% |
-| | languages correct | 91.7% |
+| | languages correct | 100% |
 | | commercial flag correct | 95.8% |
 | | size limit correct | 100% |
 | Shortlist (code + Hub) | no unusable license | 100% |
 | | no invented model ids | 100% |
 | | shortlist not empty | 100% |
-| | language verified (average share) | 81.7% |
+| | language verified (average share) | 100% |
 | | judge score (fake judge) | 1.0 |
-| Overall | cases passing every scorer | 54.2% (13 of 24) |
+| Overall | cases passing every scorer | 70.8% (17 of 24) |
 
 How to read this: the fake gets 6 tasks wrong (for example, it reads "extract company names" as text
 generation instead of named-entity recognition). Each wrong task leads to the wrong search, so the case
 fails. That is why the overall pass rate is low while the code-level guarantees stay at 100%. Real
 Claude got every task right (next section).
 
-### The real-Claude run
+### The real-Claude runs, and how a 16.7% became 91.7%
 
-`LLM_PROVIDER=claude_code python evals/run_evals.py` ran 12 of the 24 cases on 2026-12-25 and wrote
+`LLM_PROVIDER=claude_code python evals/run_evals.py` runs 12 of the 24 cases (36 calls) and writes
 `evals/reports/claude_code/latest.md`, labelled as real Claude. Twelve cases is a sample: read the
 numbers as a direction, not a precise score.
 
-| Metric | Fake LLM (24 cases) | Real Claude (12 cases) |
+| Metric | First real run | After the fixes |
 |---|---|---|
-| task exact match | 75.0% | **100%** |
-| languages / commercial / size limit | 91.7% / 95.8% / 100% | 91.7% / 100% / 100% |
+| task exact match | 100% | 100% |
+| languages / commercial / size limit | 91.7% / 100% / 100% | 100% / 100% / 100% |
 | no unusable license / no invented ids | 100% / 100% | 100% / 100% |
-| language verified (average share) | 81.7% | 82.2% |
-| judge score | 1.0 (fake judge) | **0.54** (Claude judge) |
-| cases passing every scorer | 54.2% | **16.7%** (2 of 12) |
-| errors / median time per case | 0 / - | 0 / 37.5 s |
+| language verified (average share) | 82.2% | 100% |
+| judge score (Claude judge) | 0.54 | **0.81** |
+| cases passing every scorer | 16.7% (2 of 12) | **91.7%** (11 of 12) |
+| median time per case | 37.5 s | 19.2 s |
+
+The first run looked like a failure. The two layers said where: requirements were perfect, the
+shortlists were not. In 9 of the 10 failures the judge said the models had the right Hub
+`pipeline_tag` but did a different job, for example sentiment models for an "urgency" classifier.
+Checking the gates, the prompts and the judge one at a time found four real causes and one
+calibration problem:
+
+1. **Claude only saw 8 candidates**, the most downloaded. For a custom classifier those are all
+   sentiment models. The pool is now 20, and each candidate shows its task, tags and training datasets.
+2. **No search path for a team's own categories.** The requirements step can now add
+   `zero-shot-classification` as an alternative task: NLI models take arbitrary labels, such as
+   "billing / technical / sales", without training data. The prompt also asks for fewer, real fits
+   instead of five padded ones.
+3. **A scoring bug.** The language check read a display list cut to 8 tags, so a model tagged with
+   100 languages "did not support" Portuguese.
+4. **Two gold labels contradicted the spec** (they expected English where the text names no language).
+5. **The judge rubric defined scores 5, 3 and 1, but passing needs a 4.** It now defines all five.
+
+The rubric change could flatter the result, so it was measured: the new shortlists scored with the
+**old** rubric get a judge mean of 0.71 and an overall pass rate of 66.7%. About 0.17 of the judge gain
+comes from the product, about 0.10 from the clearer rubric. Latency halved without a latency change: the
+first run shared the subscription with other sessions and fetched more Hub data live, so treat it as noise.
 
 The naive baseline on the same 12 cases: 16.4% of recommended models unusable commercially (Model
-Scout 0.0%), 31.4% tagged with the requested language (Model Scout 68.8%).
-
-How to read it: Claude fixed the requirements layer, as expected. The pass rate fell because the
-real judge actually checks fit. In 9 of the 10 failures it says the same thing: the models have the
-right Hub `pipeline_tag` but do a different job, for example sentiment models for an "urgency"
-classifier. Most `text-classification` downloads are sentiment models, so a search by tag alone
-cannot find a model for a specific job. The fix belongs in the shortlist layer (a second search on
-task keywords), and the two layers made that visible: the requirements are right, the search is not.
-This is the most useful result of the run. It also shows why a fake judge's 1.0 told us nothing.
+Scout 0.0%), 31.4% tagged with the requested language (Model Scout 63.3%).
 
 The fake judge only checks that each reason mentions the license and downloads, so its 1.0 means
 little. The real judge uses Claude with a rubric. Spot-check a real judge against your own reading
@@ -547,7 +561,8 @@ before trusting it.
 
 `evals/thresholds.json` for the example: pass rate at least 0.5, task accuracy at least 0.7, license
 safety 1.0, invented ids 1.0, non-empty shortlist at least 0.95, error rate at most 0. Raise the first
-two after the shortlist search is fixed and a full 24-case run on the API confirms it.
+two after a full 24-case run on the API, and a human read of 10 judged shortlists, confirm the
+real-Claude numbers.
 
 ## 9. The outreach playbook, in brief
 
@@ -594,9 +609,9 @@ construction, not by hoping the model behaves.
 **"Your main numbers came from a fake model. Why should I trust them?"**
 The integration numbers (11.4% to 0%, 27% to 60%) do not depend on the LLM: they compare query
 strategies on real recorded API responses. Every report says in bold which LLM ran. A 12-case run on
-real Claude then confirmed the license result (0%) and got every task right, and its strict judge
-showed the real weak spot: search by `pipeline_tag` finds models that do the wrong job. I would
-rather show that than a fake 54%.
+real Claude then confirmed the license result (0%) and got every task right. Its first run passed only 2
+of 12 cases; finding out why (a pool of 8 candidates, no zero-shot path, a scoring bug, a loose rubric)
+took it to 11 of 12, and I re-scored with the old rubric to show most of that gain is real.
 
 **"How do you test code that calls an external API?"**
 Record real responses once, with credentials stripped, then replay them offline. Replay mode raises
@@ -615,7 +630,7 @@ friction by how often it hurts. Days 3-4: ship the top fix with tests and a docs
 the eval into a recurring check so silent changes show up as a failing test.
 
 **"What would you change with more time?"**
-Fix the shortlist search (a second pass on task keywords), run all 24 cases on the API and raise the thresholds. Switch to structured outputs. Add token cost per case
+Run all 24 cases on the API, have a human check 10 judged shortlists, then raise the thresholds. Switch to structured outputs. Add token cost per case
 to the gate. Add a NER model for names in the PII module.
 
 **"Why build your own eval harness and fixture recorder?"**
