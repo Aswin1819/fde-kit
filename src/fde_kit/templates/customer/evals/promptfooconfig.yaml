@@ -1,0 +1,16 @@
+# Optional: run the same dataset through promptfoo (Node) for its web viewer
+# and side-by-side prompt comparisons:   npx promptfoo@latest eval -c evals/promptfooconfig.yaml
+# The Python harness (evals/run_evals.py) is the source of truth for CI.
+description: "__CUSTOMER__ smoke evals"
+prompts:
+  - "{{text}}"
+providers:
+  - id: "file://evals/promptfoo_provider.py"
+    label: "__SLUG__-workflow"
+tests: "file://evals/datasets/promptfoo_tests.yaml"
+defaultTest:
+  assert:
+    - type: javascript
+      value: "JSON.parse(output).summary.length <= 160"
+    - type: llm-rubric
+      value: "The summary is one faithful sentence about the record, with no personal data."

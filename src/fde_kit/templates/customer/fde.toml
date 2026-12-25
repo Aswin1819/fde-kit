@@ -1,0 +1,7 @@
+# Written by fde-kit; `fde-kit doctor` reads this to find the package.
+[fde]
+customer = "__CUSTOMER__"
+slug = "__SLUG__"
+package = "__PACKAGE__"
+kit_version = "__KIT_VERSION__"
+created = "__DATE__"

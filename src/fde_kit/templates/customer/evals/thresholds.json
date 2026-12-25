@@ -1,0 +1,7 @@
+{
+  "_comment": "CI fails if a metric is below its bound; keys ending in _max are upper bounds. Raise these as the system improves; never lower them to make CI green without writing down why in DECISIONS.md.",
+  "pass_rate": 0.8,
+  "exact:category": 0.8,
+  "no_pii": 1.0,
+  "error_rate_max": 0.0
+}

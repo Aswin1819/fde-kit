@@ -1,0 +1,10 @@
+{"id": "smoke-01", "input": {"id": "r1", "text": "Customer was charged twice for the March invoice. Contact: ana@example.com."}, "expected": {"category": "billing"}, "tags": ["billing", "pii"]}
+{"id": "smoke-02", "input": {"id": "r2", "text": "Dashboard throws a 500 error when exporting CSV."}, "expected": {"category": "bug"}, "tags": ["bug"]}
+{"id": "smoke-03", "input": {"id": "r3", "text": "User cannot reset password; call back on +1 415-555-0199."}, "expected": {"category": "account"}, "tags": ["account", "pii"]}
+{"id": "smoke-04", "input": {"id": "r4", "text": "Requesting a refund for the annual plan."}, "expected": {"category": "billing"}, "tags": ["billing"]}
+{"id": "smoke-05", "input": {"id": "r5", "text": "The mobile app crashes on launch after the update."}, "expected": {"category": "bug"}, "tags": ["bug"]}
+{"id": "smoke-06", "input": {"id": "r6", "text": "Please change the account email to new.owner@example.org."}, "expected": {"category": "account"}, "tags": ["account", "pii"]}
+{"id": "smoke-07", "input": {"id": "r7", "text": "Do you have a SOC 2 report we can review?"}, "expected": {"category": "other"}, "tags": ["other"]}
+{"id": "smoke-08", "input": {"id": "r8", "text": "Payment failed with card 4111 1111 1111 1111 yesterday."}, "expected": {"category": "billing"}, "tags": ["billing", "pii"]}
+{"id": "smoke-09", "input": {"id": "r9", "text": "Search results are broken for queries with accents."}, "expected": {"category": "bug"}, "tags": ["bug"]}
+{"id": "smoke-10", "input": {"id": "r10", "text": "Can we book a training session for the new team?"}, "expected": {"category": "other"}, "tags": ["other"]}
