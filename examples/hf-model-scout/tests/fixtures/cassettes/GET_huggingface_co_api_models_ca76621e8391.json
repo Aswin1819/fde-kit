@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&language=it&limit=5&pipeline_tag=text-to-speech&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:55 GMT",
+      "etag": "W/\"80d-PPDxAhD1ldy56wVdbyicklg6l3Y\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c27-0db4cf4a0cfdea097dc354df",
+      "ratelimit": "\"api\";r=378;t=155",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=6.999993998557329",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=text-to-speech&sort=downloads&direction=-1&limit=5&language=it&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6Mjk3NDk3OSwiX2lkIjp7IiRndCI6IjZhMjI3MDZkZjQ3OGIyZTZjYWYwNzg0OCJ9fSx7ImRvd25sb2FkcyI6eyIkbHQiOjI5NzQ5Nzl9fSx7ImRvd25sb2FkcyI6bnVsbH1dLCJzZWFyY2hTZXF1ZW5jZVRva2VuIjoiQ0pTVXhBSWFDU0VBQUFDQWdiSkdRUm9PV2d4cUluQnQ5SGl5NXNyd2VFZ2lEbG9NYWlKd2JmUjRzdWJLOEhoSSJ9>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "-k2gUKrqLuueJ8IVibBw0A-LQgkH85mh4A0PI2Gs4nkEXnPM4pyfZg==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"676ca1388118866906abbd7c\",\"id\":\"hexgrad/Kokoro-82M\",\"gated\":false,\"lastModified\":\"2025-04-10T18:12:48.000Z\",\"likes\":7588,\"downloads\":13705166,\"tags\":[\"text-to-speech\",\"en\",\"arxiv:2306.07691\",\"arxiv:2203.02395\",\"base_model:yl4579/StyleTTS2-LJSpeech\",\"base_model:finetune:yl4579/StyleTTS2-LJSpeech\",\"doi:10.57967/hf/4329\",\"license:apache-2.0\",\"region:us\"],\"pipeline_tag\":\"text-to-speech\"},{\"_id\":\"6a55cf9076284400a7a74fa5\",\"id\":\"audio-cpp/audio.cpp-gguf\",\"gated\":false,\"lastModified\":\"2026-12-23T03:16:59.000Z\",\"likes\":395,\"downloads\":12182478,\"tags\":[\"audio.cpp\",\"gguf\",\"quantized\",\"text-to-speech\",\"automatic-speech-recognition\",\"voice-conversion\",\"text-to-audio\",\"audio-to-audio\",\"source-separation\",\"speaker-diarization\",\"speech\",\"base_model:ACE-Music/Ace-Step1.5\",\"base_model:quantized:ACE-Music/Ace-Step1.5\",\"license:other\",\"region:us\"],\"pipeline_tag\":\"text-to-speech\"},{\"_id\":\"6540d2d50cb8e9d8e63a1e1f\",\"id\":\"coqui/XTTS-v2\",\"gated\":false,\"lastModified\":\"2023-12-11T17:50:00.000Z\",\"likes\":3926,\"downloads\":4624035,\"tags\":[\"coqui\",\"text-to-speech\",\"license:other\",\"region:us\"],\"pipeline_tag\":\"text-to-speech\"},{\"_id\":\"680a289582ee1640eea64f70\",\"id\":\"ResembleAI/chatterbox\",\"gated\":false,\"lastModified\":\"2026-06-10T21:16:06.000Z\",\"likes\":1987,\"downloads\":4456140,\"tags\":[\"chatterbox\",\"text-to-speech\",\"speech\",\"speech-generation\",\"voice-cloning\",\"multilingual-tts\",\"ar\",\"da\",\"de\",\"el\",\"en\",\"es\",\"fi\",\"fr\",\"he\",\"hi\",\"it\",\"ja\",\"ko\",\"ms\",\"nl\",\"no\",\"pl\",\"pt\",\"ru\",\"sv\",\"sw\",\"tr\",\"zh\",\"license:mit\",\"region:us\"],\"pipeline_tag\":\"text-to-speech\"},{\"_id\":\"6a22706df478b2e6caf07848\",\"id\":\"pnnbao-ump/VieNeu-TTS-v3-Turbo\",\"gated\":false,\"lastModified\":\"2026-12-05T03:42:19.000Z\",\"likes\":131,\"downloads\":2974979,\"safetensors\":{\"parameters\":{\"BF16\":130907520},\"total\":130907520,\"totalFileSize\":261835312},\"tags\":[\"onnx\",\"safetensors\",\"gguf\",\"vieneu_v3_turbo\",\"voice-cloning\",\"code-switching\",\"podcast\",\"emotion-control\",\"48khz\",\"text-to-speech\",\"vi\",\"en\",\"dataset:pnnbao-ump/VieNeu-TTS-10k-ENVI\",\"license:apache-2.0\",\"region:us\"],\"pipeline_tag\":\"text-to-speech\"}]"
+  }
+}

@@ -1,0 +1,5 @@
+# A few cases from use_cases.jsonl for promptfoo.
+- vars: { use_case: "We sell a helpdesk SaaS and want to auto-triage incoming German support tickets by urgency. Must run on our own servers." }
+  assert: [{ type: javascript, value: "JSON.parse(output).requirements.task === 'text-classification'" }]
+- vars: { use_case: "Transcribe recorded sales calls in Spanish for our CRM product; needs to be small enough for a single T4 GPU, under 1B parameters." }
+  assert: [{ type: javascript, value: "JSON.parse(output).shortlist.every(m => !m.params_b || m.params_b <= 1)" }]

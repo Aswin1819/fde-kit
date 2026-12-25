@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=5&pipeline_tag=token-classification&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:51 GMT",
+      "etag": "W/\"b1d-2bXeL1kOC4fE+oP9JavHOwGuzLM\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c23-629c98411b558a6064530033",
+      "ratelimit": "\"api\";r=389;t=159",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=38.38991199998418",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=token-classification&sort=downloads&direction=-1&limit=5&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6NjI4MzYyLCJfaWQiOnsiJGd0IjoiNjIxZmZkYzEzNjQ2OGQ3MDlmMTdhNGE1In19LHsiZG93bmxvYWRzIjp7IiRsdCI6NjI4MzYyfX0seyJkb3dubG9hZHMiOm51bGx9XSwic2VhcmNoU2VxdWVuY2VUb2tlbiI6IkNJWHUwd0lhQ1NFQUFBQUFGQzBqUVJvT1dneGlILzNCTmthTmNKOFhwS1VpRGxvTVloLzl3VFpHalhDZkY2U2wifQ%3D%3D>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "vAcLTEHxKYmHv_wGPy5ncaTbHq20BzYTACa4tLzX42XkrNTuSae_fg==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"621ffdc136468d709f1815cc\",\"id\":\"w11wo/indonesian-roberta-base-posp-tagger\",\"gated\":false,\"lastModified\":\"2024-02-19T11:03:26.000Z\",\"likes\":17,\"downloads\":3159466,\"safetensors\":{\"parameters\":{\"F32\":124075034},\"total\":124075034,\"totalFileSize\":496324072},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"tensorboard\",\"safetensors\",\"roberta\",\"token-classification\",\"generated_from_trainer\",\"ind\",\"dataset:indonlu\",\"base_model:flax-community/indonesian-roberta-base\",\"base_model:finetune:flax-community/indonesian-roberta-base\",\"license:mit\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"token-classification\"},{\"_id\":\"62ab756af4dd06492f159806\",\"id\":\"StanfordAIMI/stanford-deidentifier-base\",\"gated\":false,\"lastModified\":\"2024-10-09T17:55:36.000Z\",\"likes\":86,\"downloads\":1441789,\"tags\":[\"transformers\",\"pytorch\",\"bert\",\"token-classification\",\"sequence-tagger-model\",\"pubmedbert\",\"uncased\",\"radiology\",\"biomedical\",\"bdf-toolbox\",\"en\",\"dataset:radreports\",\"license:mit\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"token-classification\"},{\"_id\":\"621ffdc136468d709f17a8e5\",\"id\":\"dslim/bert-base-NER\",\"gated\":false,\"lastModified\":\"2024-10-08T07:51:39.000Z\",\"likes\":747,\"downloads\":958526,\"safetensors\":{\"parameters\":{\"F32\":108317193},\"total\":108317193,\"totalFileSize\":433292294},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"onnx\",\"safetensors\",\"bert\",\"token-classification\",\"en\",\"dataset:conll2003\",\"arxiv:1810.04805\",\"license:mit\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"token-classification\"},{\"_id\":\"666eae54e60dd32f7ee9e17b\",\"id\":\"segment-any-text/sat-3l-sm\",\"gated\":false,\"lastModified\":\"2024-09-24T11:54:56.000Z\",\"likes\":16,\"downloads\":630779,\"safetensors\":{\"parameters\":{\"F32\":213662977},\"total\":213662977,\"totalFileSize\":854658420},\"tags\":[\"transformers\",\"onnx\",\"safetensors\",\"xlm-token\",\"token-classification\",\"multilingual\",\"am\",\"ar\",\"az\",\"be\",\"bg\",\"bn\",\"ca\",\"ceb\",\"cs\",\"cy\",\"da\",\"de\",\"el\",\"en\",\"eo\",\"es\",\"et\",\"eu\",\"fa\",\"fi\",\"fr\",\"fy\",\"ga\",\"gd\",\"gl\",\"gu\",\"ha\",\"he\",\"hi\",\"hu\",\"hy\",\"id\",\"ig\",\"is\",\"it\",\"ja\",\"jv\",\"ka\",\"kk\",\"km\",\"kn\",\"ko\",\"ku\",\"ky\",\"la\",\"lt\",\"lv\",\"mg\",\"mk\",\"ml\",\"mn\",\"mr\",\"ms\",\"mt\",\"my\",\"ne\",\"nl\",\"no\",\"pa\",\"pl\",\"ps\",\"pt\",\"ro\",\"ru\",\"si\",\"sk\",\"sl\",\"sq\",\"sr\",\"sv\",\"ta\",\"te\",\"tg\",\"th\",\"tr\",\"uk\",\"ur\",\"uz\",\"vi\",\"xh\",\"yi\",\"yo\",\"zh\",\"zu\",\"arxiv:2406.16678\",\"license:mit\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"token-classification\"},{\"_id\":\"621ffdc136468d709f17a4a5\",\"id\":\"dbmdz/bert-large-cased-finetuned-conll03-english\",\"gated\":false,\"lastModified\":\"2023-09-06T22:17:56.000Z\",\"likes\":98,\"downloads\":628362,\"safetensors\":{\"parameters\":{\"F32\":333588489},\"total\":333588489,\"totalFileSize\":1334400964},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"rust\",\"safetensors\",\"bert\",\"token-classification\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"token-classification\"}]"
+  }
+}

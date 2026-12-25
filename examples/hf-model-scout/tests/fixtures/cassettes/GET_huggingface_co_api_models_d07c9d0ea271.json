@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&language=ko&limit=5&pipeline_tag=summarization&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:58 GMT",
+      "etag": "W/\"9af-of9vmpuX17w6uU+44fg2L7Aaze4\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c2a-2cf6f4fc58746581144459c4",
+      "ratelimit": "\"api\";r=372;t=152",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=8.029768999665976",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=summarization&sort=downloads&direction=-1&limit=5&language=ko&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6ODM4MzksIl9pZCI6eyIkZ3QiOiI2NDJmNTg2ZTA4NGVhNzBiMzczYmNhNjAifX0seyJkb3dubG9hZHMiOnsiJGx0Ijo4MzgzOX19LHsiZG93bmxvYWRzIjpudWxsfV0sInNlYXJjaFNlcXVlbmNlVG9rZW4iOiJDTzJGendJYUNTRUFBQUFBOEhmMFFCb09XZ3hrTDFodUNFNm5DemM3eW1BaURsb01aQzlZYmdoT3B3czNPOHBnIn0%3D>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "yTTtXiAQYY1PkPijpY4DTXehRhov9VcvnQqcTKzQd3NjGq8g_YBjDg==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"621ffdc136468d709f17adb6\",\"id\":\"facebook/bart-large-cnn\",\"gated\":false,\"lastModified\":\"2024-02-13T18:02:05.000Z\",\"likes\":1657,\"downloads\":989967,\"safetensors\":{\"parameters\":{\"F32\":406290432},\"total\":406290432,\"totalFileSize\":1625222120},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"rust\",\"safetensors\",\"bart\",\"text2text-generation\",\"summarization\",\"en\",\"dataset:cnn_dailymail\",\"arxiv:1910.13461\",\"license:mit\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"summarization\"},{\"_id\":\"621ffdc136468d709f17a245\",\"id\":\"csebuetnlp/mT5_multilingual_XLSum\",\"gated\":false,\"lastModified\":\"2022-08-13T13:15:36.000Z\",\"likes\":334,\"downloads\":139587,\"tags\":[\"transformers\",\"pytorch\",\"mt5\",\"text2text-generation\",\"summarization\",\"mT5\",\"am\",\"ar\",\"az\",\"bn\",\"my\",\"zh\",\"en\",\"fr\",\"gu\",\"ha\",\"hi\",\"ig\",\"id\",\"ja\",\"rn\",\"ko\",\"ky\",\"mr\",\"ne\",\"om\",\"ps\",\"fa\",\"pcm\",\"pt\",\"pa\",\"ru\",\"gd\",\"sr\",\"si\",\"so\",\"es\",\"sw\",\"ta\",\"te\",\"th\",\"ti\",\"tr\",\"uk\",\"ur\",\"uz\",\"vi\",\"cy\",\"yo\",\"dataset:csebuetnlp/xlsum\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"summarization\"},{\"_id\":\"621ffdc136468d709f1808c0\",\"id\":\"sshleifer/distilbart-cnn-12-6\",\"gated\":false,\"lastModified\":\"2021-06-14T07:51:12.000Z\",\"likes\":332,\"downloads\":94915,\"tags\":[\"transformers\",\"pytorch\",\"jax\",\"rust\",\"bart\",\"text2text-generation\",\"summarization\",\"en\",\"dataset:cnn_dailymail\",\"dataset:xsum\",\"license:apache-2.0\",\"endpoints_compatible\",\"deploy:sagemaker\",\"region:us\"],\"pipeline_tag\":\"summarization\"},{\"_id\":\"621ffdc136468d709f17b6e3\",\"id\":\"google/pegasus-xsum\",\"gated\":false,\"lastModified\":\"2023-01-24T16:42:49.000Z\",\"likes\":227,\"downloads\":87341,\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"pegasus\",\"text2text-generation\",\"summarization\",\"en\",\"arxiv:1912.08777\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"summarization\"},{\"_id\":\"642f586e084ea70b373bca60\",\"id\":\"pszemraj/long-t5-tglobal-base-sci-simplify\",\"gated\":false,\"lastModified\":\"2025-12-29T03:43:02.000Z\",\"likes\":10,\"downloads\":83839,\"safetensors\":{\"parameters\":{\"F32\":247587456},\"total\":247587456,\"totalFileSize\":990386200},\"tags\":[\"transformers\",\"pytorch\",\"onnx\",\"safetensors\",\"longt5\",\"text2text-generation\",\"lay summaries\",\"paper summaries\",\"biology\",\"medical\",\"summarization\",\"en\",\"dataset:pszemraj/scientific_lay_summarisation-plos-norm\",\"base_model:google/long-t5-tglobal-base\",\"base_model:quantized:google/long-t5-tglobal-base\",\"license:apache-2.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"summarization\"}]"
+  }
+}

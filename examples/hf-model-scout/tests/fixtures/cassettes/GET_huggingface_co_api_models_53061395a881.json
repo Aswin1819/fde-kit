@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=5&pipeline_tag=automatic-speech-recognition&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:58 GMT",
+      "etag": "W/\"c4d-KPbSPdGXgxcNsB1171JdOufPEbw\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c2a-4ba83c7f087e221e2dd994be",
+      "ratelimit": "\"api\";r=371;t=152",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=12.94853600114584",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=automatic-speech-recognition&sort=downloads&direction=-1&limit=5&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6NTUzODQ5MSwiX2lkIjp7IiRndCI6IjY1NTVkMDc1MzI1NzgzY2M3OTFmYjc5NCJ9fSx7ImRvd25sb2FkcyI6eyIkbHQiOjU1Mzg0OTF9fSx7ImRvd25sb2FkcyI6bnVsbH1dLCJzZWFyY2hTZXF1ZW5jZVRva2VuIjoiQ01PUjFBSWFDU0VBQUFEQXJpQlZRUm9PV2d4bFZkQjFNbGVEekhrZnQ1UWlEbG9NWlZYUWRUSlhnOHg1SDdlVSJ9>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "JPvnSgZ_Ptm-6haKJDtpY2QYpNH_OWqdRz9dN2sTFoBfNZAlv6xQ2Q==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"65dee9413aec0530562b4f09\",\"id\":\"argmaxinc/whisperkit-coreml\",\"gated\":false,\"lastModified\":\"2026-08-19T16:57:48.000Z\",\"likes\":233,\"downloads\":102602733,\"tags\":[\"whisperkit\",\"coreml\",\"whisper\",\"asr\",\"quantized\",\"automatic-speech-recognition\",\"license:mit\",\"region:us\"],\"pipeline_tag\":\"automatic-speech-recognition\"},{\"_id\":\"621ffdc136468d709f17cdba\",\"id\":\"jonatasgrosman/wav2vec2-large-xlsr-53-japanese\",\"gated\":false,\"lastModified\":\"2022-12-14T01:58:09.000Z\",\"likes\":69,\"downloads\":17005699,\"tags\":[\"transformers\",\"pytorch\",\"jax\",\"wav2vec2\",\"automatic-speech-recognition\",\"audio\",\"speech\",\"xlsr-fine-tuning-week\",\"ja\",\"dataset:common_voice\",\"doi:10.57967/hf/3568\",\"license:apache-2.0\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"automatic-speech-recognition\"},{\"_id\":\"655f212f4f2c90ed74120fdd\",\"id\":\"Systran/faster-whisper-small\",\"gated\":false,\"lastModified\":\"2023-11-23T10:57:09.000Z\",\"likes\":102,\"downloads\":11674693,\"tags\":[\"ctranslate2\",\"audio\",\"automatic-speech-recognition\",\"en\",\"zh\",\"de\",\"es\",\"ru\",\"ko\",\"fr\",\"ja\",\"pt\",\"tr\",\"pl\",\"ca\",\"nl\",\"ar\",\"sv\",\"it\",\"id\",\"hi\",\"fi\",\"vi\",\"he\",\"uk\",\"el\",\"ms\",\"cs\",\"ro\",\"da\",\"hu\",\"ta\",\"no\",\"th\",\"ur\",\"hr\",\"bg\",\"lt\",\"la\",\"mi\",\"ml\",\"cy\",\"sk\",\"te\",\"fa\",\"lv\",\"bn\",\"sr\",\"az\",\"sl\",\"kn\",\"et\",\"mk\",\"br\",\"eu\",\"is\",\"hy\",\"ne\",\"mn\",\"bs\",\"kk\",\"sq\",\"sw\",\"gl\",\"mr\",\"pa\",\"si\",\"km\",\"sn\",\"yo\",\"so\",\"af\",\"oc\",\"ka\",\"be\",\"tg\",\"sd\",\"gu\",\"am\",\"yi\",\"lo\",\"uz\",\"fo\",\"ht\",\"ps\",\"tk\",\"nn\",\"mt\",\"sa\",\"lb\",\"my\",\"bo\",\"tl\",\"mg\",\"as\",\"tt\",\"haw\",\"ln\",\"ha\",\"ba\",\"jw\",\"su\",\"license:mit\",\"region:us\"],\"pipeline_tag\":\"automatic-speech-recognition\"},{\"_id\":\"63314bef9e3604f3f17e5b9e\",\"id\":\"openai/whisper-small\",\"gated\":false,\"lastModified\":\"2024-02-29T10:57:38.000Z\",\"likes\":652,\"downloads\":5844153,\"safetensors\":{\"parameters\":{\"F32\":241734912},\"total\":241734912,\"totalFileSize\":966995080},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"safetensors\",\"whisper\",\"automatic-speech-recognition\",\"audio\",\"hf-asr-leaderboard\",\"en\",\"zh\",\"de\",\"es\",\"ru\",\"ko\",\"fr\",\"ja\",\"pt\",\"tr\",\"pl\",\"ca\",\"nl\",\"ar\",\"sv\",\"it\",\"id\",\"hi\",\"fi\",\"vi\",\"he\",\"uk\",\"el\",\"ms\",\"cs\",\"ro\",\"da\",\"hu\",\"ta\",\"no\",\"th\",\"ur\",\"hr\",\"bg\",\"lt\",\"la\",\"mi\",\"ml\",\"cy\",\"sk\",\"te\",\"fa\",\"lv\",\"bn\",\"sr\",\"az\",\"sl\",\"kn\",\"et\",\"mk\",\"br\",\"eu\",\"is\",\"hy\",\"ne\",\"mn\",\"bs\",\"kk\",\"sq\",\"sw\",\"gl\",\"mr\",\"pa\",\"si\",\"km\",\"sn\",\"yo\",\"so\",\"af\",\"oc\",\"ka\",\"be\",\"tg\",\"sd\",\"gu\",\"am\",\"yi\",\"lo\",\"uz\",\"fo\",\"ht\",\"ps\",\"tk\",\"nn\",\"mt\",\"sa\",\"lb\",\"my\",\"bo\",\"tl\",\"mg\",\"as\",\"tt\",\"haw\",\"ln\",\"ha\",\"ba\",\"jw\",\"su\",\"arxiv:2212.04356\",\"license:apache-2.0\",\"model-index\",\"eval-results\",\"endpoints_compatible\",\"deploy:sagemaker\",\"region:us\"],\"pipeline_tag\":\"automatic-speech-recognition\"},{\"_id\":\"6555d075325783cc791fb794\",\"id\":\"pyannote/speaker-diarization-3.1\",\"gated\":\"auto\",\"lastModified\":\"2024-05-10T19:43:23.000Z\",\"likes\":6275,\"downloads\":5538491,\"tags\":[\"pyannote-audio\",\"pyannote\",\"pyannote-audio-pipeline\",\"audio\",\"voice\",\"speech\",\"speaker\",\"speaker-diarization\",\"speaker-change-detection\",\"voice-activity-detection\",\"overlapped-speech-detection\",\"automatic-speech-recognition\",\"arxiv:2111.14448\",\"arxiv:2012.01477\",\"license:mit\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"automatic-speech-recognition\"}]"
+  }
+}

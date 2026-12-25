@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models/nvidia/Nemotron-3-Embed-1B-NVFP4"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:26 GMT",
+      "etag": "W/\"9bb-KOyqRghZyVDWY29F/LPBe/AF7Y0\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c0a-247d9768613f8caf2d88b571",
+      "ratelimit": "\"api\";r=411;t=184",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 497d3f19b33367b63390801fa4bbad18.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "BrWWMf1dWPyApNs6XdOHh0lN7RqP96iC5kWDw3X6PgbdilImSHXKoA==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "{\"_id\":\"6a55e97236d31ec6cb149491\",\"id\":\"nvidia/Nemotron-3-Embed-1B-NVFP4\",\"private\":false,\"pipeline_tag\":\"sentence-similarity\",\"library_name\":\"vllm\",\"tags\":[\"vllm\",\"safetensors\",\"ministral3\",\"text\",\"text-embeddings\",\"retrieval\",\"semantic-search\",\"nvfp4\",\"rag\",\"sentence-similarity\",\"multilingual\",\"en\",\"ar\",\"as\",\"bn\",\"bg\",\"zh\",\"da\",\"nl\",\"fi\",\"fr\",\"de\",\"hi\",\"id\",\"it\",\"ja\",\"ko\",\"ms\",\"mr\",\"ne\",\"no\",\"fa\",\"pt\",\"ro\",\"ru\",\"es\",\"sw\",\"sv\",\"ta\",\"te\",\"th\",\"uk\",\"ur\",\"vi\",\"arxiv:2612.02850\",\"base_model:nvidia/Nemotron-3-Embed-1B-BF16\",\"base_model:quantized:nvidia/Nemotron-3-Embed-1B-BF16\",\"license:other\",\"8-bit\",\"modelopt\",\"deploy:azure\",\"region:us\"],\"downloads\":115080,\"likes\":78,\"modelId\":\"nvidia/Nemotron-3-Embed-1B-NVFP4\",\"author\":\"nvidia\",\"sha\":\"14da0654050f2f01f2b8f93ac580e3972cf9d83a\",\"lastModified\":\"2026-12-09T09:16:49.000Z\",\"gated\":false,\"disabled\":false,\"model-index\":null,\"config\":{\"architectures\":[\"Ministral3Model\"],\"model_type\":\"ministral3\",\"quantization_config\":{\"quant_method\":\"modelopt\",\"config_groups\":{\"group_0\":{\"targets\":[\"Linear\"],\"weights\":{\"num_bits\":4}}},\"ignore\":[\"embed_tokens\",\"lm_head\"]},\"tokenizer_config\":{\"bos_token\":\"<s>\",\"eos_token\":\"</s>\",\"unk_token\":\"<unk>\",\"pad_token\":\"<pad>\"}},\"cardData\":{\"license\":\"other\",\"license_name\":\"openmdw-1.1\",\"license_link\":\"https://openmdw.ai/license/1-1/\",\"base_model\":[\"nvidia/Nemotron-3-Embed-1B-BF16\"],\"tags\":[\"text\",\"text-embeddings\",\"retrieval\",\"semantic-search\",\"vllm\",\"nvfp4\",\"rag\"],\"language\":[\"multilingual\",\"en\",\"ar\",\"as\",\"bn\",\"bg\",\"zh\",\"da\",\"nl\",\"fi\",\"fr\",\"de\",\"hi\",\"id\",\"it\",\"ja\",\"ko\",\"ms\",\"mr\",\"ne\",\"no\",\"fa\",\"pt\",\"ro\",\"ru\",\"es\",\"sw\",\"sv\",\"ta\",\"te\",\"th\",\"uk\",\"ur\",\"vi\"],\"library_name\":\"vllm\",\"pipeline_tag\":\"sentence-similarity\"},\"siblings\":[{\"rfilename\":\".gitattributes\"},{\"rfilename\":\"1_Pooling/config.json\"},{\"rfilename\":\"CONTRIBUTING.md\"},{\"rfilename\":\"LICENSE\"},{\"rfilename\":\"NOTICE\"},{\"rfilename\":\"README.md\"},{\"rfilename\":\"THIRD_PARTY_NOTICES.md\"},{\"rfilename\":\"config.json\"},{\"rfilename\":\"config_sentence_transformers.json\"},{\"rfilename\":\"hf_quant_config.json\"},{\"rfilename\":\"model.safetensors\"},{\"rfilename\":\"modules.json\"},{\"rfilename\":\"quantization_metadata.json\"},{\"rfilename\":\"sentence_bert_config.json\"},{\"rfilename\":\"tokenizer.json\"},{\"rfilename\":\"tokenizer_config.json\"}],\"spaces\":[],\"createdAt\":\"2026-07-14T07:46:58.000Z\",\"safetensors\":{\"parameters\":{\"BF16\":268503040,\"U8\":872415232},\"total\":1140918272,\"totalFileSize\":1027789672},\"usedStorage\":1044867350,\"hashAlgorithm\":\"sha1\",\"storageVersion\":1}"
+  }
+}

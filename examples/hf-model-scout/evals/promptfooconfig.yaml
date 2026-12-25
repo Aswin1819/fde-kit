@@ -1,0 +1,15 @@
+# Optional: npx promptfoo@latest eval -c evals/promptfooconfig.yaml   (needs Node; not run in CI)
+# evals/run_evals.py is the source of truth; this gives promptfoo's viewer over a few cases.
+description: "Model Scout"
+prompts:
+  - "{{use_case}}"
+providers:
+  - id: "file://evals/promptfoo_provider.py"
+    label: "hf-model-scout"
+tests: "file://evals/datasets/promptfoo_tests.yaml"
+defaultTest:
+  assert:
+    - type: javascript
+      value: "JSON.parse(output).shortlist.length > 0"
+    - type: llm-rubric
+      value: "Every recommended model fits the use case's task and language, and each rationale cites concrete facts."

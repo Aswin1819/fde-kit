@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=5&pipeline_tag=zero-shot-classification&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:57 GMT",
+      "etag": "W/\"cad-6LxK7qiAIe2bCTYVedW9d4ZMAEQ\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c29-5da38ba618fd27935ee28f94",
+      "ratelimit": "\"api\";r=373;t=153",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=5.0734519995749",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=zero-shot-classification&sort=downloads&direction=-1&limit=5&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6MjQ0NjQ5LCJfaWQiOnsiJGd0IjoiNjYwYTg4Zjg3NzdjNzdhMmU4NzE3YTk5In19LHsiZG93bmxvYWRzIjp7IiRsdCI6MjQ0NjQ5fX0seyJkb3dubG9hZHMiOm51bGx9XSwic2VhcmNoU2VxdWVuY2VUb2tlbiI6IkNQSEcwZ0lhQ1NFQUFBQUFTTjBOUVJvT1dneG1Db2o0ZDN4M291aHhlcGtpRGxvTVpncUkrSGQ4ZDZMb2NYcVoifQ%3D%3D>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "3m2czcObq4lrHcZ5KBYw4RvdH3nM06FwFL8puT1gDUoOYvo1ZHA0NQ==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"621ffdc136468d709f17adb7\",\"id\":\"facebook/bart-large-mnli\",\"gated\":false,\"lastModified\":\"2023-09-05T14:49:34.000Z\",\"likes\":1642,\"downloads\":2072552,\"safetensors\":{\"parameters\":{\"F32\":407344133},\"total\":407344133,\"totalFileSize\":1629437147},\"tags\":[\"transformers\",\"pytorch\",\"jax\",\"rust\",\"safetensors\",\"bart\",\"text-classification\",\"zero-shot-classification\",\"dataset:multi_nli\",\"arxiv:1910.13461\",\"arxiv:1909.00161\",\"license:mit\",\"endpoints_compatible\",\"deploy:sagemaker\",\"region:us\"],\"pipeline_tag\":\"zero-shot-classification\"},{\"_id\":\"621ffdc036468d709f176a6a\",\"id\":\"MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli\",\"gated\":false,\"lastModified\":\"2024-04-11T13:47:27.000Z\",\"likes\":229,\"downloads\":743333,\"safetensors\":{\"parameters\":{\"I64\":512,\"F16\":184424451},\"total\":184424963,\"totalFileSize\":368877646},\"tags\":[\"transformers\",\"pytorch\",\"safetensors\",\"deberta-v2\",\"text-classification\",\"zero-shot-classification\",\"en\",\"dataset:multi_nli\",\"dataset:facebook/anli\",\"dataset:fever\",\"arxiv:2006.03654\",\"license:mit\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"zero-shot-classification\"},{\"_id\":\"6303b5f71dd5d3c62482f3e9\",\"id\":\"MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7\",\"gated\":false,\"lastModified\":\"2024-04-11T13:49:19.000Z\",\"likes\":410,\"downloads\":696674,\"safetensors\":{\"parameters\":{\"I64\":512,\"F16\":278811651},\"total\":278812163,\"totalFileSize\":557652046},\"tags\":[\"transformers\",\"pytorch\",\"onnx\",\"safetensors\",\"deberta-v2\",\"text-classification\",\"zero-shot-classification\",\"nli\",\"multilingual\",\"zh\",\"ja\",\"ar\",\"ko\",\"de\",\"fr\",\"es\",\"pt\",\"hi\",\"id\",\"it\",\"tr\",\"ru\",\"bn\",\"ur\",\"mr\",\"ta\",\"vi\",\"fa\",\"pl\",\"uk\",\"nl\",\"sv\",\"he\",\"sw\",\"ps\",\"dataset:MoritzLaurer/multilingual-NLI-26lang-2mil7\",\"dataset:xnli\",\"dataset:multi_nli\",\"dataset:facebook/anli\",\"dataset:fever\",\"dataset:lingnli\",\"dataset:alisawuffles/WANLI\",\"arxiv:2111.09543\",\"arxiv:2104.07179\",\"arxiv:1809.05053\",\"arxiv:1911.02116\",\"license:mit\",\"model-index\",\"endpoints_compatible\",\"deploy:sagemaker\",\"region:us\"],\"pipeline_tag\":\"zero-shot-classification\"},{\"_id\":\"621ffdc136468d709f17a21a\",\"id\":\"cross-encoder/nli-deberta-v3-small\",\"gated\":false,\"lastModified\":\"2025-04-15T08:18:25.000Z\",\"likes\":18,\"downloads\":306642,\"safetensors\":{\"parameters\":{\"I64\":512,\"F32\":141897219},\"total\":141897731,\"totalFileSize\":567605820},\"tags\":[\"sentence-transformers\",\"pytorch\",\"onnx\",\"safetensors\",\"deberta-v2\",\"text-classification\",\"transformers\",\"zero-shot-classification\",\"en\",\"dataset:nyu-mll/multi_nli\",\"dataset:stanfordnlp/snli\",\"base_model:microsoft/deberta-v3-small\",\"base_model:quantized:microsoft/deberta-v3-small\",\"license:apache-2.0\",\"region:us\"],\"pipeline_tag\":\"zero-shot-classification\"},{\"_id\":\"660a88f8777c77a2e8717a99\",\"id\":\"MoritzLaurer/deberta-v3-large-zeroshot-v2.0\",\"gated\":false,\"lastModified\":\"2024-04-11T13:42:28.000Z\",\"likes\":146,\"downloads\":244649,\"safetensors\":{\"parameters\":{\"F16\":435063810},\"total\":435063810,\"totalFileSize\":870176356},\"tags\":[\"transformers\",\"onnx\",\"safetensors\",\"deberta-v2\",\"text-classification\",\"zero-shot-classification\",\"en\",\"arxiv:2312.17543\",\"base_model:microsoft/deberta-v3-large\",\"base_model:quantized:microsoft/deberta-v3-large\",\"license:mit\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"zero-shot-classification\"}]"
+  }
+}

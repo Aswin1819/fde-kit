@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&language=ja&limit=5&pipeline_tag=translation&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:52 GMT",
+      "etag": "W/\"ddb-605pHxkp1jGtDpWUSCGq2eW9O68\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c24-47ede2547e84ad3e756fb381",
+      "ratelimit": "\"api\";r=387;t=158",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=14.092379998415709",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=translation&sort=downloads&direction=-1&limit=5&language=ja&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6NDkzNjUzLCJfaWQiOnsiJGd0IjoiNjk1MzhjYWJmNTMwNTVmM2Y5NDIwZjZhIn19LHsiZG93bmxvYWRzIjp7IiRsdCI6NDkzNjUzfX0seyJkb3dubG9hZHMiOm51bGx9XSwic2VhcmNoU2VxdWVuY2VUb2tlbiI6IkNMdkt2QUlhQ1NFQUFBQUFWQ0VlUVJvT1dneHBVNHlyOVRCVjgvbENEMm9pRGxvTWFWT01xL1V3VmZQNVFnOXEifQ%3D%3D>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "tNhr-2vl1-K3Kj9sP3ElQmhShjb_wqKgGAD7dxUgS-f45yQm6wqzgw==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"621ffdc036468d709f174358\",\"id\":\"google-t5/t5-small\",\"gated\":false,\"lastModified\":\"2023-06-30T02:31:26.000Z\",\"likes\":636,\"downloads\":15478677,\"safetensors\":{\"parameters\":{\"F32\":60506880},\"total\":60506880,\"totalFileSize\":242043056},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"rust\",\"onnx\",\"safetensors\",\"t5\",\"text2text-generation\",\"summarization\",\"translation\",\"en\",\"fr\",\"ro\",\"de\",\"multilingual\",\"dataset:c4\",\"arxiv:1805.12471\",\"arxiv:1708.00055\",\"arxiv:1704.05426\",\"arxiv:1606.05250\",\"arxiv:1808.09121\",\"arxiv:1810.12885\",\"arxiv:1905.10044\",\"arxiv:1910.09700\",\"license:apache-2.0\",\"text-generation-inference\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"621ffdc036468d709f174356\",\"id\":\"google-t5/t5-base\",\"gated\":false,\"lastModified\":\"2024-02-14T17:21:55.000Z\",\"likes\":804,\"downloads\":1613090,\"safetensors\":{\"parameters\":{\"F32\":222903936},\"total\":222903936,\"totalFileSize\":891646390},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"rust\",\"safetensors\",\"t5\",\"text2text-generation\",\"summarization\",\"translation\",\"en\",\"fr\",\"ro\",\"de\",\"dataset:c4\",\"arxiv:1805.12471\",\"arxiv:1708.00055\",\"arxiv:1704.05426\",\"arxiv:1606.05250\",\"arxiv:1808.09121\",\"arxiv:1810.12885\",\"arxiv:1905.10044\",\"arxiv:1910.09700\",\"license:apache-2.0\",\"text-generation-inference\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"621ffdc036468d709f1759b2\",\"id\":\"Helsinki-NLP/opus-mt-en-ru\",\"gated\":false,\"lastModified\":\"2023-08-16T11:30:58.000Z\",\"likes\":101,\"downloads\":664003,\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"rust\",\"marian\",\"text2text-generation\",\"translation\",\"en\",\"ru\",\"license:apache-2.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"62c7fc5d5bde502a1927e753\",\"id\":\"facebook/nllb-200-distilled-600M\",\"gated\":false,\"lastModified\":\"2024-02-14T17:18:36.000Z\",\"likes\":1018,\"downloads\":535408,\"tags\":[\"transformers\",\"pytorch\",\"m2m_100\",\"text2text-generation\",\"nllb\",\"translation\",\"ace\",\"acm\",\"acq\",\"aeb\",\"af\",\"ajp\",\"ak\",\"als\",\"am\",\"apc\",\"ar\",\"ars\",\"ary\",\"arz\",\"as\",\"ast\",\"awa\",\"ayr\",\"azb\",\"azj\",\"ba\",\"bm\",\"ban\",\"be\",\"bem\",\"bn\",\"bho\",\"bjn\",\"bo\",\"bs\",\"bug\",\"bg\",\"ca\",\"ceb\",\"cs\",\"cjk\",\"ckb\",\"crh\",\"cy\",\"da\",\"de\",\"dik\",\"dyu\",\"dz\",\"el\",\"en\",\"eo\",\"et\",\"eu\",\"ee\",\"fo\",\"fj\",\"fi\",\"fon\",\"fr\",\"fur\",\"fuv\",\"gaz\",\"gd\",\"ga\",\"gl\",\"gn\",\"gu\",\"ht\",\"ha\",\"he\",\"hi\",\"hne\",\"hr\",\"hu\",\"hy\",\"ig\",\"ilo\",\"id\",\"is\",\"it\",\"jv\",\"ja\",\"kab\",\"kac\",\"kam\",\"kn\",\"ks\",\"ka\",\"kk\",\"kbp\",\"kea\",\"khk\",\"km\",\"ki\",\"rw\",\"ky\",\"kmb\",\"kmr\",\"knc\",\"kg\",\"ko\",\"lo\",\"lij\",\"li\",\"ln\",\"lt\",\"lmo\",\"ltg\",\"lb\",\"lua\",\"lg\",\"luo\",\"lus\",\"lvs\",\"mag\",\"mai\",\"ml\",\"mar\",\"min\",\"mk\",\"mt\",\"mni\",\"mos\",\"mi\",\"my\",\"nl\",\"nn\",\"nb\",\"npi\",\"nso\",\"nus\",\"ny\",\"oc\",\"ory\",\"pag\",\"pa\",\"pap\",\"pbt\",\"pes\",\"plt\",\"pl\",\"pt\",\"prs\",\"quy\",\"ro\",\"rn\",\"ru\",\"sg\",\"sa\",\"sat\",\"scn\",\"shn\",\"si\",\"sk\",\"sl\",\"sm\",\"sn\",\"sd\",\"so\",\"st\",\"es\",\"sc\",\"sr\",\"ss\",\"su\",\"sv\",\"swh\",\"szl\",\"ta\",\"taq\",\"tt\",\"te\",\"tg\",\"tl\",\"th\",\"ti\",\"tpi\",\"tn\",\"ts\",\"tk\",\"tum\",\"tr\",\"tw\",\"tzm\",\"ug\",\"uk\",\"umb\",\"ur\",\"uzn\",\"vec\",\"vi\",\"war\",\"wo\",\"xh\",\"ydd\",\"yo\",\"yue\",\"zh\",\"zsm\",\"zu\",\"dataset:flores-200\",\"license:cc-by-nc-4.0\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"69538cabf53055f3f9420f6a\",\"id\":\"tencent/HY-MT1.5-1.8B-GGUF\",\"gated\":false,\"lastModified\":\"2026-01-06T15:17:38.000Z\",\"likes\":116,\"downloads\":493653,\"tags\":[\"transformers\",\"gguf\",\"translation\",\"zh\",\"en\",\"fr\",\"pt\",\"es\",\"ja\",\"tr\",\"ru\",\"ar\",\"ko\",\"th\",\"it\",\"de\",\"vi\",\"ms\",\"id\",\"tl\",\"hi\",\"pl\",\"cs\",\"nl\",\"km\",\"my\",\"fa\",\"gu\",\"ur\",\"te\",\"mr\",\"he\",\"bn\",\"ta\",\"uk\",\"bo\",\"kk\",\"mn\",\"ug\",\"endpoints_compatible\",\"region:us\",\"conversational\"],\"pipeline_tag\":\"translation\"}]"
+  }
+}

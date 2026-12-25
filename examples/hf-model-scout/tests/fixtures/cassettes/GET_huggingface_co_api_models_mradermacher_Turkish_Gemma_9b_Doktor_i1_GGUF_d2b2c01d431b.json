@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models/mradermacher/Turkish-Gemma-9b-Doktor-i1-GGUF"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:30 GMT",
+      "etag": "W/\"c97-ns+M/6+WNl0lW9NuLJzDn942QB8\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c0e-6be6809b103e28ea75e698e2",
+      "ratelimit": "\"api\";r=405;t=180",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 ceddb0501f3b8ad978cfa8c6f0ac508a.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "3acGReTg2HE3kHRGkSASEmtEF8aNAOx-kuOVXP_shApLJgLIxJB4SA==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "{\"_id\":\"6b0ecae7bdfd056c2fc6e930\",\"id\":\"mradermacher/Turkish-Gemma-9b-Doktor-i1-GGUF\",\"private\":false,\"pipeline_tag\":\"question-answering\",\"library_name\":\"transformers\",\"tags\":[\"transformers\",\"gguf\",\"medical\",\"turkish\",\"unsloth\",\"doctor\",\"question-answering\",\"tr\",\"dataset:kayrab/patient-doctor-qa-tr-297929\",\"base_model:kayrab/Turkish-Gemma-9b-Doktor\",\"base_model:quantized:kayrab/Turkish-Gemma-9b-Doktor\",\"license:other\",\"endpoints_compatible\",\"region:us\",\"imatrix\",\"conversational\"],\"downloads\":6428,\"likes\":0,\"modelId\":\"mradermacher/Turkish-Gemma-9b-Doktor-i1-GGUF\",\"author\":\"mradermacher\",\"sha\":\"f3bef67dcef96af7f459179ae991287ae62bfa9e\",\"lastModified\":\"2026-12-01T15:00:10.000Z\",\"gated\":false,\"disabled\":false,\"model-index\":null,\"config\":{},\"cardData\":{\"base_model\":\"kayrab/Turkish-Gemma-9b-Doktor\",\"datasets\":[\"kayrab/patient-doctor-qa-tr-297929\"],\"language\":[\"tr\"],\"library_name\":\"transformers\",\"license\":\"other\",\"license_name\":\"gemma\",\"mradermacher\":{\"readme_rev\":1},\"quantized_by\":\"mradermacher\",\"tags\":[\"medical\",\"turkish\",\"unsloth\",\"doctor\",\"question-answering\"]},\"transformersInfo\":{\"auto_model\":\"AutoModel\"},\"gguf\":{\"total\":9241705984,\"architecture\":\"gemma2\",\"context_length\":8192,\"quantize_imatrix_file\":\"Turkish-Gemma-9b-Doktor.imatrix.gguf\",\"chat_template\":\"{{ bos_token }}{% for message in messages %}{% if (message['role'] == 'assistant') %}{% set role = 'model' %}{% else %}{% set role = message['role'] %}{% endif %}{{ '<start_of_turn>' + role + '\\n' + message['content'] | trim + '<end_of_turn>\\n' }}{% endfor %}{% if add_generation_prompt %}{{'<start_of_turn>model\\n'}}{% endif %}\",\"bos_token\":\"<bos>\",\"eos_token\":\"<eos>\",\"totalFileSize\":2545953056},\"siblings\":[{\"rfilename\":\".gitattributes\"},{\"rfilename\":\"README.md\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ1_M.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ1_S.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ2_M.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ2_S.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ2_XS.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ2_XXS.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ3_M.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ3_S.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ3_XS.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ3_XXS.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ4_NL.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-IQ4_XS.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q2_K.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q2_K_S.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q3_K_L.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q3_K_M.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q3_K_S.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q4_0.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q4_1.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q4_K_M.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q4_K_S.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q5_K_M.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q5_K_S.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.i1-Q6_K.gguf\"},{\"rfilename\":\"Turkish-Gemma-9b-Doktor.imatrix.gguf\"}],\"spaces\":[],\"createdAt\":\"2026-12-01T13:25:59.000Z\",\"usedStorage\":109847895776,\"hashAlgorithm\":\"sha1\",\"storageVersion\":1}"
+  }
+}

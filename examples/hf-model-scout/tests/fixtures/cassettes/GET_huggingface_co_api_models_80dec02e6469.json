@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&language=de&limit=5&pipeline_tag=text-classification&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:49 GMT",
+      "etag": "W/\"a1d-LIuuhyxzaV1fe/bvCJvbaHpEGB4\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c21-48439eb8104083013be8bad0",
+      "ratelimit": "\"api\";r=393;t=161",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=14.982799001038074",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=text-classification&sort=downloads&direction=-1&limit=5&language=de&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6MTc5MDU3NSwiX2lkIjp7IiRndCI6IjYyMmZlYTM2MTc0ZmViNTQzOWMyZTRiZSJ9fSx7ImRvd25sb2FkcyI6eyIkbHQiOjE3OTA1NzV9fSx7ImRvd25sb2FkcyI6bnVsbH1dLCJzZWFyY2hTZXF1ZW5jZVRva2VuIjoiQ0lPMHp3SWFDU0VBQUFBQWIxSTdRUm9PV2d4aUwrbzJGMC9yVkRuQzVMNGlEbG9NWWkvcU5oZFA2MVE1d3VTKyJ9>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "uouVIQMkrETjr0SRLF-bRonzW--jvS37QiTQ-DMq0beSRMfRDvSFnQ==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"65f44de295b7d70871c368eb\",\"id\":\"BAAI/bge-reranker-v2-m3\",\"gated\":false,\"lastModified\":\"2024-06-24T14:08:45.000Z\",\"likes\":1268,\"downloads\":12860647,\"safetensors\":{\"parameters\":{\"F32\":567755777},\"total\":567755777,\"totalFileSize\":2271071852},\"tags\":[\"sentence-transformers\",\"safetensors\",\"xlm-roberta\",\"text-classification\",\"transformers\",\"text-embeddings-inference\",\"multilingual\",\"arxiv:2312.15503\",\"arxiv:2402.03216\",\"license:apache-2.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-classification\"},{\"_id\":\"621ffdc036468d709f174346\",\"id\":\"distilbert/distilbert-base-uncased-finetuned-sst-2-english\",\"gated\":false,\"lastModified\":\"2023-12-19T16:29:37.000Z\",\"likes\":1030,\"downloads\":3053292,\"safetensors\":{\"parameters\":{\"F32\":66955010},\"total\":66955010,\"totalFileSize\":267832558},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"rust\",\"onnx\",\"safetensors\",\"distilbert\",\"text-classification\",\"en\",\"dataset:sst2\",\"dataset:glue\",\"arxiv:1910.01108\",\"doi:10.57967/hf/0181\",\"license:apache-2.0\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-classification\"},{\"_id\":\"64f50aefdc236e299f4370f2\",\"id\":\"Arunavaonly/Bangla-twoclass-Sentiment-Analyzer\",\"gated\":false,\"lastModified\":\"2024-02-24T14:08:00.000Z\",\"likes\":5,\"downloads\":2895197,\"safetensors\":{\"parameters\":{\"F32\":278045955},\"total\":278045955,\"totalFileSize\":1112208084},\"tags\":[\"transformers\",\"pytorch\",\"tensorboard\",\"safetensors\",\"xlm-roberta\",\"text-classification\",\"generated_from_trainer\",\"base_model:FacebookAI/xlm-roberta-base\",\"base_model:finetune:FacebookAI/xlm-roberta-base\",\"license:mit\",\"text-embeddings-inference\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-classification\"},{\"_id\":\"621ffdc036468d709f176f71\",\"id\":\"ProsusAI/finbert\",\"gated\":false,\"lastModified\":\"2026-10-12T09:04:17.000Z\",\"likes\":1316,\"downloads\":2674005,\"safetensors\":{\"parameters\":{\"I64\":512,\"F32\":109484547},\"total\":109485059,\"totalFileSize\":437965908},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"safetensors\",\"bert\",\"text-classification\",\"financial-sentiment-analysis\",\"sentiment-analysis\",\"finance\",\"en\",\"arxiv:1908.10063\",\"license:cc-by-nc-sa-4.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-classification\"},{\"_id\":\"622fea36174feb5439c2e4be\",\"id\":\"cardiffnlp/twitter-roberta-base-sentiment-latest\",\"gated\":false,\"lastModified\":\"2025-08-04T07:58:29.000Z\",\"likes\":850,\"downloads\":1790575,\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"roberta\",\"text-classification\",\"en\",\"dataset:tweet_eval\",\"arxiv:2202.03829\",\"license:cc-by-4.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-classification\"}]"
+  }
+}

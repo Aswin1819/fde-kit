@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models/ncbi/MedCPT-Cross-Encoder"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:22 GMT",
+      "etag": "W/\"7e2-FWnqe78dLY9cM9j92wj8ssLF+Mc\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c06-7f4101d939bbf9ee33ef1165",
+      "ratelimit": "\"api\";r=418;t=188",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 8b6dd0d472e21058db2ca2ab69bddafa.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "9uGlsfLh8QFeiXs21SwgT3R9z5K1bA3LoBH1IW5MHu9BXbO4SOLB0Q==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "{\"_id\":\"6563cebe7061c2cbda3591c5\",\"id\":\"ncbi/MedCPT-Cross-Encoder\",\"private\":false,\"pipeline_tag\":\"text-classification\",\"library_name\":\"transformers\",\"tags\":[\"transformers\",\"pytorch\",\"bert\",\"text-classification\",\"license:other\",\"text-embeddings-inference\",\"endpoints_compatible\",\"region:us\"],\"downloads\":551460,\"likes\":33,\"modelId\":\"ncbi/MedCPT-Cross-Encoder\",\"author\":\"ncbi\",\"sha\":\"71caf65d4927987813984f54c284405a13fcca49\",\"lastModified\":\"2023-12-03T00:45:45.000Z\",\"gated\":false,\"disabled\":false,\"mask_token\":\"[MASK]\",\"widgetData\":[{\"text\":\"I like you. I love you\"}],\"model-index\":null,\"config\":{\"architectures\":[\"BertForSequenceClassification\"],\"model_type\":\"bert\",\"tokenizer_config\":{\"unk_token\":\"[UNK]\",\"sep_token\":\"[SEP]\",\"pad_token\":\"[PAD]\",\"cls_token\":\"[CLS]\",\"mask_token\":\"[MASK]\"}},\"cardData\":{\"license\":\"other\",\"license_name\":\"public-domain\",\"license_link\":\"LICENSE\"},\"transformersInfo\":{\"auto_model\":\"AutoModelForSequenceClassification\",\"pipeline_tag\":\"text-classification\",\"processor\":\"AutoTokenizer\"},\"siblings\":[{\"rfilename\":\".gitattributes\"},{\"rfilename\":\"LICENSE\"},{\"rfilename\":\"README.md\"},{\"rfilename\":\"added_tokens.json\"},{\"rfilename\":\"config.json\"},{\"rfilename\":\"pytorch_model.bin\"},{\"rfilename\":\"special_tokens_map.json\"},{\"rfilename\":\"tokenizer.json\"},{\"rfilename\":\"tokenizer_config.json\"},{\"rfilename\":\"vocab.txt\"}],\"spaces\":[\"sanjiv2311/solomidBE\",\"lvwerra/bio-retrieval-resources\",\"hari6677/ncbi-MedCPT-Cross-Encoder\",\"afg1/vector_demo\",\"g-insana/vector_demoPP\",\"Legend-77/vector_demo\",\"shazhass/phytoevidence-api\",\"jask04/biorag\",\"sciedoc/neurojenml-api\",\"zombieben/medrag2-chat\",\"MostafaHazem/hypertensionrag\",\"Anish-25/fact-and-logic\",\"ylmzeynep/hadem-open-medical-models\",\"santhosh-m/bioasq-rag\",\"JameTU89/pharmacetamol-backend\",\"Eesterlein/covid-trials-ai\",\"Abd-Ansari456/medical-vectordb-navigator\",\"aakash108/medevidence-copilot\",\"Nikhil-Chandwani/ClinSearch\"],\"createdAt\":\"2023-11-26T23:03:26.000Z\",\"inference\":\"warm\",\"usedStorage\":875953634,\"hashAlgorithm\":\"sha1\",\"storageVersion\":1}"
+  }
+}

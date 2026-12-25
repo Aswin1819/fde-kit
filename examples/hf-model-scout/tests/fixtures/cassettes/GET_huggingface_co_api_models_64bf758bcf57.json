@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=5&pipeline_tag=image-to-text&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:53 GMT",
+      "etag": "W/\"7e5-UjOjZX7zqxAjdbymstXjomcZgg8\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c25-254b4e6034d6bc53779067e1",
+      "ratelimit": "\"api\";r=385;t=157",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=10.312838000012562",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=image-to-text&sort=downloads&direction=-1&limit=5&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6MzU0NzE4LCJfaWQiOnsiJGd0IjoiNjM5ODYxYWMwMmQ0YjQ2MmM5M2QyOWY1In19LHsiZG93bmxvYWRzIjp7IiRsdCI6MzU0NzE4fX0seyJkb3dubG9hZHMiOm51bGx9XSwic2VhcmNoU2VxdWVuY2VUb2tlbiI6IkNLU1hyUUlhQ1NFQUFBQUFlS1lWUVJvT1dneGptR0dzQXRTMFlzazlLZlVpRGxvTVk1aGhyQUxVdEdMSlBTbjEifQ%3D%3D>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "bcquLYqmDNPk59faSppbP9_SRXBCXwGZd0C-MWk-AloJZaZhl5ZASQ==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"697c3275cfe73b577d4da916\",\"id\":\"zai-org/GLM-OCR\",\"gated\":false,\"lastModified\":\"2026-09-11T11:59:14.000Z\",\"likes\":2255,\"downloads\":1815277,\"safetensors\":{\"parameters\":{\"BF16\":1325258240},\"total\":1325258240,\"totalFileSize\":2650579464},\"tags\":[\"transformers\",\"safetensors\",\"glm_ocr\",\"image-text-to-text\",\"conversational\",\"image-to-text\",\"zh\",\"en\",\"fr\",\"es\",\"ru\",\"de\",\"ja\",\"ko\",\"arxiv:2603.10910\",\"license:mit\",\"eval-results\",\"endpoints_compatible\",\"deploy:sagemaker\",\"region:us\"],\"pipeline_tag\":\"image-to-text\"},{\"_id\":\"63974666f74f697677e32689\",\"id\":\"Salesforce/blip-image-captioning-base\",\"gated\":false,\"lastModified\":\"2025-02-03T06:45:16.000Z\",\"likes\":903,\"downloads\":886233,\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"blip\",\"image-text-to-text\",\"image-captioning\",\"image-to-text\",\"arxiv:2201.12086\",\"license:bsd-3-clause\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"image-to-text\"},{\"_id\":\"68403bd22e78039c4907f842\",\"id\":\"PaddlePaddle/PP-OCRv5_server_det\",\"gated\":false,\"lastModified\":\"2025-07-22T10:03:07.000Z\",\"likes\":75,\"downloads\":504787,\"tags\":[\"PaddleOCR\",\"OCR\",\"PaddlePaddle\",\"textline_detection\",\"image-to-text\",\"en\",\"zh\",\"arxiv:1212.1442\",\"license:apache-2.0\",\"region:us\"],\"pipeline_tag\":\"image-to-text\"},{\"_id\":\"684282dd497e2b6223386756\",\"id\":\"PaddlePaddle/UVDoc\",\"gated\":false,\"lastModified\":\"2025-07-22T10:03:10.000Z\",\"likes\":14,\"downloads\":412573,\"tags\":[\"PaddleOCR\",\"OCR\",\"PaddlePaddle\",\"doc_img_unwarping\",\"image-to-text\",\"en\",\"zh\",\"license:apache-2.0\",\"region:us\"],\"pipeline_tag\":\"image-to-text\"},{\"_id\":\"639861ac02d4b462c93d29f5\",\"id\":\"Salesforce/blip-image-captioning-large\",\"gated\":false,\"lastModified\":\"2025-02-03T06:42:42.000Z\",\"likes\":1497,\"downloads\":354718,\"safetensors\":{\"parameters\":{\"I64\":512,\"F32\":469732924},\"total\":469733436,\"totalFileSize\":1879014680},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"safetensors\",\"blip\",\"image-text-to-text\",\"image-captioning\",\"image-to-text\",\"arxiv:2201.12086\",\"license:bsd-3-clause\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"image-to-text\"}]"
+  }
+}

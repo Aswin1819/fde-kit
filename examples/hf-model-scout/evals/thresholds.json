@@ -1,0 +1,9 @@
+{
+  "_comment": "Gate for CI. Set from the offline (fake LLM) run on 2026-12-24 so CI is meaningful without a key; the hard guarantees (license safety, grounded ids, no errors) are 1.0/0.0 regardless of LLM. Raise pass_rate and requirements metrics after the first real-Claude run (see DECISIONS.md).",
+  "pass_rate": 0.5,
+  "error_rate_max": 0.0,
+  "exact:requirements.task": 0.7,
+  "list:license_safe": 1.0,
+  "list:grounded_ids": 1.0,
+  "list:nonempty": 0.95
+}

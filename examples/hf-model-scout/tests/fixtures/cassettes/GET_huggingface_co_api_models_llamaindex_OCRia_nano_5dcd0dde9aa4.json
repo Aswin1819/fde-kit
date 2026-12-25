@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models/llamaindex/OCRia-nano"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:12 GMT",
+      "etag": "W/\"952-LXF40sYQJmPAoSyBZp7PdtKMnDU\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2bfc-06cf61477fbcdcd5046eb7cf",
+      "ratelimit": "\"api\";r=425;t=198",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 2fdab31714a9ba8fc39c70a3c382663c.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "ZPQosbNgvP3YhswdIgdpqwu9fneqP58OaSuxu8GmQoYq6Zk-6yXFtg==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "{\"_id\":\"6aea55c8cead01bc378e42f1\",\"id\":\"llamaindex/OCRia-nano\",\"private\":false,\"pipeline_tag\":\"image-to-text\",\"library_name\":\"liteparse\",\"tags\":[\"liteparse\",\"onnx\",\"ocr\",\"pdf\",\"markdown\",\"document-parsing\",\"tables\",\"layout\",\"cpu\",\"parsebench\",\"image-to-text\",\"multilingual\",\"arxiv:2611.38018\",\"license:other\",\"region:us\"],\"downloads\":90805,\"likes\":924,\"modelId\":\"llamaindex/OCRia-nano\",\"author\":\"llamaindex\",\"sha\":\"10a92129ae8185c0b46404e72b6130b127465824\",\"lastModified\":\"2026-12-15T22:48:15.000Z\",\"gated\":false,\"disabled\":false,\"model-index\":null,\"config\":{},\"cardData\":{\"library_name\":\"liteparse\",\"pipeline_tag\":\"image-to-text\",\"license\":\"other\",\"license_name\":\"ocria-nano-license\",\"license_link\":\"LICENSE\",\"language\":[\"multilingual\"],\"tags\":[\"ocr\",\"pdf\",\"markdown\",\"document-parsing\",\"tables\",\"layout\",\"onnx\",\"cpu\",\"liteparse\",\"parsebench\"]},\"siblings\":[{\"rfilename\":\".gitattributes\"},{\"rfilename\":\"LICENSE\"},{\"rfilename\":\"README.md\"},{\"rfilename\":\"assets/accuracy_cost.png\"},{\"rfilename\":\"assets/benchmarks_1_5.png\"},{\"rfilename\":\"assets/layout_1_5.png\"},{\"rfilename\":\"assets/layout_blocks.png\"},{\"rfilename\":\"assets/llamaindex-logo.png\"},{\"rfilename\":\"assets/ocr_routing.png\"},{\"rfilename\":\"assets/tables_1_5.png\"},{\"rfilename\":\"assets/text_detection_1_5.png\"},{\"rfilename\":\"config.json\"},{\"rfilename\":\"det.meta.json\"},{\"rfilename\":\"det.onnx\"},{\"rfilename\":\"rec_cjk.charset.json\"},{\"rfilename\":\"rec_cjk.meta.json\"},{\"rfilename\":\"rec_cjk.onnx\"},{\"rfilename\":\"rec_cjk.u8.onnx\"},{\"rfilename\":\"rec_latin.charset.json\"},{\"rfilename\":\"rec_latin.meta.json\"},{\"rfilename\":\"rec_latin.onnx\"},{\"rfilename\":\"rec_latin.u8.onnx\"},{\"rfilename\":\"rec_rtl.charset.json\"},{\"rfilename\":\"rec_rtl.meta.json\"},{\"rfilename\":\"rec_rtl.onnx\"},{\"rfilename\":\"rec_rtl.u8.onnx\"},{\"rfilename\":\"rec_world.charset.json\"},{\"rfilename\":\"rec_world.meta.json\"},{\"rfilename\":\"rec_world.onnx\"},{\"rfilename\":\"rec_world.u8.onnx\"},{\"rfilename\":\"router.onnx\"},{\"rfilename\":\"tablenet.onnx\"},{\"rfilename\":\"tablenet_axial.bin\"}],\"spaces\":[\"finebooks/bhl-ocr-leaderboard\",\"llamaindex/ocria-nano-1\",\"haseeb/ocria-nano-1-browser\",\"hari31416/ocria-nano-1-browser-demo\",\"Rohmsdje/ocria-nano-1-demo\",\"lifeoftomi/realizationbench-demo\",\"ajzack/ocria-nano-demo\",\"Rydwan99/ocria-nano-demo\",\"astrastudio/ocria-nano-1-browser-demo\"],\"createdAt\":\"2026-11-03T21:44:40.000Z\",\"usedStorage\":237799377,\"hashAlgorithm\":\"sha1\",\"storageVersion\":1}"
+  }
+}

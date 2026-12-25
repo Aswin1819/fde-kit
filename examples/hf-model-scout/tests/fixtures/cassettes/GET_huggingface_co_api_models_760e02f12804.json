@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=15&pipeline_tag=translation&search=review&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Fri, 25 Dec 2026 03:18:28 GMT",
+      "etag": "W/\"118-E0Qy9Oy6CuMG3yCPeMjcZBfcU/Y\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2de084-32c1eac21877b65b73d05431",
+      "ratelimit": "\"api\";r=493;t=182",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=3.5585890039801598",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 9a5f7993ae8aa6b11950605aada73158.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "HGusM0bn6ZdwSn2Fst5QKYjTuJH9KJ9zMK32YFsCeL1ShGqP4_aSCg==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"65d1d4453ecda975d8e6350e\",\"id\":\"Soukainakarama/store_reviews\",\"gated\":false,\"lastModified\":\"2024-02-18T10:02:38.000Z\",\"likes\":1,\"downloads\":0,\"tags\":[\"not-for-all-audiences\",\"translation\",\"en\",\"fr\",\"it\",\"es\",\"nl\",\"de\",\"pt\",\"hu\",\"region:us\"],\"pipeline_tag\":\"translation\"}]"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=15&pipeline_tag=image-to-text&search=product&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Fri, 25 Dec 2026 03:19:46 GMT",
+      "etag": "W/\"2-l9Fw4VUO7kr8CvBlt4zaMCqXZ0w\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2de0d2-568bb34931895ded1d0f54d2",
+      "ratelimit": "\"api\";r=499;t=254",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=2.891905002295971",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 310f78097a148c20abaa7b74a711dbaa.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "MAA51-P3",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "0qx0ZW0O8NOxkbxoHitaw5xTSdSKwKOdy0y6RwCJrVBej6I6KjVauQ==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[]"
+  }
+}

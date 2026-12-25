@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models/handy-computer/parakeet-unified-en-0.6b-gguf"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:37 GMT",
+      "etag": "W/\"88b-DHtySdgwdlHoiNXKaE1zwizyDm8\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c15-772a6858366099195e6742e6",
+      "ratelimit": "\"api\";r=400;t=173",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 5d782e204f31cf29d8ed8448ac335be4.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "A-OQ1rodPV8LZvbV79exllHJc2DLRHcks2-iVL6O2_swPPBFUBXX_w==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "{\"_id\":\"6a006b60d32685d9031d17a2\",\"id\":\"handy-computer/parakeet-unified-en-0.6b-gguf\",\"private\":false,\"pipeline_tag\":\"automatic-speech-recognition\",\"library_name\":\"transcribe.cpp\",\"tags\":[\"transcribe.cpp\",\"gguf\",\"asr\",\"speech-to-text\",\"parakeet\",\"conformer\",\"rnnt\",\"automatic-speech-recognition\",\"en\",\"arxiv:2604.19079\",\"arxiv:2305.05084\",\"arxiv:2304.09325\",\"base_model:nvidia/parakeet-unified-en-0.6b\",\"base_model:quantized:nvidia/parakeet-unified-en-0.6b\",\"license:other\",\"region:us\"],\"downloads\":2136607,\"likes\":19,\"modelId\":\"handy-computer/parakeet-unified-en-0.6b-gguf\",\"author\":\"handy-computer\",\"sha\":\"843b1b175ace04f5a89d379c79e2518c0d065b25\",\"lastModified\":\"2026-10-16T08:26:01.000Z\",\"gated\":false,\"disabled\":false,\"model-index\":null,\"config\":{},\"cardData\":{\"license\":\"other\",\"license_name\":\"nvidia-open-model-license\",\"license_link\":\"https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/\",\"base_model\":\"nvidia/parakeet-unified-en-0.6b\",\"base_model_relation\":\"quantized\",\"library_name\":\"transcribe.cpp\",\"pipeline_tag\":\"automatic-speech-recognition\",\"language\":[\"en\"],\"tags\":[\"gguf\",\"transcribe.cpp\",\"asr\",\"speech-to-text\",\"parakeet\",\"conformer\",\"rnnt\"],\"transcribe_cpp\":{\"schema_version\":2,\"wer_fleurs_en\":{\"q8_0\":3.99},\"wer_librispeech_test_clean\":{\"f32\":1.59,\"f16\":1.59,\"q8_0\":1.6,\"q6_k\":1.61,\"q5_k_m\":1.58,\"q4_k_m\":1.62},\"rtf_m4_max\":{\"cpu\":37.32,\"metal\":208.06},\"rtf_ryzen_4750u\":{\"cpu\":13.96,\"vulkan\":25.28},\"streaming\":true,\"translate\":false,\"lang_detect\":false,\"timestamps\":\"token\"}},\"gguf\":{\"total\":618309121,\"architecture\":\"parakeet\",\"totalFileSize\":1239114240},\"siblings\":[{\"rfilename\":\".gitattributes\"},{\"rfilename\":\"LICENSE\"},{\"rfilename\":\"NOTICE\"},{\"rfilename\":\"README.md\"},{\"rfilename\":\"parakeet-unified-en-0.6b-F16.gguf\"},{\"rfilename\":\"parakeet-unified-en-0.6b-F32.gguf\"},{\"rfilename\":\"parakeet-unified-en-0.6b-Q4_K_M.gguf\"},{\"rfilename\":\"parakeet-unified-en-0.6b-Q5_K_M.gguf\"},{\"rfilename\":\"parakeet-unified-en-0.6b-Q6_K.gguf\"},{\"rfilename\":\"parakeet-unified-en-0.6b-Q8_0.gguf\"}],\"spaces\":[\"bingbangboom/transcribe-local\"],\"createdAt\":\"2026-05-10T11:26:24.000Z\",\"usedStorage\":24256215872,\"hashAlgorithm\":\"sha1\",\"storageVersion\":1}"
+  }
+}

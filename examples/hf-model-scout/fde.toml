@@ -1,0 +1,7 @@
+# Written by fde-kit; `fde-kit doctor` reads this to find the package.
+[fde]
+customer = "Hugging Face Hub"
+slug = "hugging-face-hub"
+package = "hf_model_scout"
+kit_version = "0.1.0"
+created = "2026-12-24"

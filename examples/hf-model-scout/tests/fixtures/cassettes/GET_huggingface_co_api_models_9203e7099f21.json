@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&language=nl&limit=5&pipeline_tag=text-generation&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:59 GMT",
+      "etag": "W/\"ad1-As81Ui4COjInjWOGeQUr1CymBec\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c2b-08f43c066d3f349a38eb73d2",
+      "ratelimit": "\"api\";r=369;t=151",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=16.61354300007224",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=text-generation&sort=downloads&direction=-1&limit=5&language=nl&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6NzY2Mzk1MywiX2lkIjp7IiRndCI6IjY4OTFlM2JiMDg0Y2U3NWFjZmZiMDMzZCJ9fSx7ImRvd25sb2FkcyI6eyIkbHQiOjc2NjM5NTN9fSx7ImRvd25sb2FkcyI6bnVsbH1dLCJzZWFyY2hTZXF1ZW5jZVRva2VuIjoiQ0pxa3p3SWFDU0VBQUFCQVZEeGRRUm9PV2d4b2tlTzdDRXpuV3MvN0F6MGlEbG9NYUpIanV3aE01MXJQK3dNOSJ9>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "2ys860QWLNr7oFdMMcWPPfvYtY_5ZhH_qCTCVTFvB1sS7tAvfIPNYg==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"621ffdc036468d709f17434d\",\"id\":\"openai-community/gpt2\",\"gated\":false,\"lastModified\":\"2024-02-19T10:57:45.000Z\",\"likes\":3811,\"downloads\":27135813,\"safetensors\":{\"parameters\":{\"F32\":137022720},\"total\":137022720,\"totalFileSize\":548105171},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"tflite\",\"rust\",\"onnx\",\"safetensors\",\"gpt2\",\"text-generation\",\"exbert\",\"en\",\"doi:10.57967/hf/0039\",\"license:mit\",\"text-generation-inference\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-generation\"},{\"_id\":\"692cfec93b25b81d09307b94\",\"id\":\"deepseek-ai/DeepSeek-V3.2\",\"gated\":false,\"lastModified\":\"2025-12-01T11:04:59.000Z\",\"likes\":1543,\"downloads\":13913303,\"safetensors\":{\"parameters\":{\"BF16\":3946184704,\"F8_E4M3\":681408069632,\"F32\":1075456},\"total\":685355329792,\"totalFileSize\":689491988055},\"tags\":[\"transformers\",\"safetensors\",\"deepseek_v32\",\"text-generation\",\"base_model:deepseek-ai/DeepSeek-V3.2-Exp-Base\",\"base_model:finetune:deepseek-ai/DeepSeek-V3.2-Exp-Base\",\"license:mit\",\"eval-results\",\"endpoints_compatible\",\"fp8\",\"deploy:sagemaker\",\"region:us\"],\"pipeline_tag\":\"text-generation\"},{\"_id\":\"680da7b53a9818192728e751\",\"id\":\"Qwen/Qwen3-14B\",\"gated\":false,\"lastModified\":\"2025-07-26T03:49:23.000Z\",\"likes\":589,\"downloads\":11137894,\"safetensors\":{\"parameters\":{\"BF16\":14768307200},\"total\":14768307200,\"totalFileSize\":29536702154},\"tags\":[\"transformers\",\"safetensors\",\"qwen3\",\"text-generation\",\"conversational\",\"arxiv:2309.00071\",\"arxiv:2505.09388\",\"base_model:Qwen/Qwen3-14B-Base\",\"base_model:finetune:Qwen/Qwen3-14B-Base\",\"license:apache-2.0\",\"text-generation-inference\",\"endpoints_compatible\",\"deploy:sagemaker\",\"deploy:azure\",\"region:us\"],\"pipeline_tag\":\"text-generation\"},{\"_id\":\"680da718233834890aa01f51\",\"id\":\"Qwen/Qwen3-0.6B\",\"gated\":false,\"lastModified\":\"2025-07-26T03:46:27.000Z\",\"likes\":1891,\"downloads\":9898888,\"safetensors\":{\"parameters\":{\"BF16\":751632384},\"total\":751632384,\"totalFileSize\":1503300328},\"tags\":[\"transformers\",\"safetensors\",\"qwen3\",\"text-generation\",\"conversational\",\"arxiv:2505.09388\",\"base_model:Qwen/Qwen3-0.6B-Base\",\"base_model:finetune:Qwen/Qwen3-0.6B-Base\",\"license:apache-2.0\",\"text-generation-inference\",\"endpoints_compatible\",\"deploy:sagemaker\",\"deploy:azure\",\"region:us\"],\"pipeline_tag\":\"text-generation\"},{\"_id\":\"6891e3bb084ce75acffb033d\",\"id\":\"Qwen/Qwen3-4B-Instruct-2507\",\"gated\":false,\"lastModified\":\"2025-09-17T06:56:53.000Z\",\"likes\":1113,\"downloads\":7663953,\"safetensors\":{\"parameters\":{\"BF16\":4022468096},\"total\":4022468096,\"totalFileSize\":8045014819},\"tags\":[\"transformers\",\"safetensors\",\"qwen3\",\"text-generation\",\"conversational\",\"arxiv:2505.09388\",\"license:apache-2.0\",\"eval-results\",\"text-generation-inference\",\"endpoints_compatible\",\"deploy:sagemaker\",\"deploy:azure\",\"region:us\"],\"pipeline_tag\":\"text-generation\"}]"
+  }
+}

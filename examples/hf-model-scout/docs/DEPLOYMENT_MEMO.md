@@ -1,0 +1,85 @@
+# Deployment memo: Model Scout on the Hugging Face Hub API
+
+**To:** Hub API / Developer Experience team, Hugging Face (worked example; no message sent)
+**From:** [your name], forward-deployed engineer
+**Date:** 2026-12-24
+**Repo:** `examples/hf-model-scout` in fde-kit   **Demo video:** [Loom link, to record]
+
+## TL;DR
+I built **Model Scout** on your public API: it turns "German ticket triage, commercial, self-hosted" into a
+5-model shortlist that passes a commercial-license policy. On 24 realistic use cases, the query an integrator
+writes from your parameter names recommends **11.4%** commercially unusable models and only **27.3%** in the
+requested language; Model Scout: **0%** and **60.0%**. The root cause is one silent behaviour: `language=` is ignored.
+
+## Customer scenario
+A seed-stage SaaS company wants an open model for a feature (triage, transcription, search) that it will sell.
+The PM asks an engineer to "find a model we can use". The engineer searches the Hub, opens a dozen model cards,
+and checks language, license and size by hand. That takes 1-3 hours per question, and a wrong license is found
+only at the enterprise customer's security review. Model Scout answers in one command, with the
+license decision made by code and the evidence linked.
+
+## What I built
+- `HuggingFaceHubConnector` on the fde-kit `RestConnector`: Link-header pagination, IETF `RateLimit` parsing, throttle under 500 req/300 s, recorded fixtures (74 files, 1.4 MB) for offline tests.
+- Claude for two steps only (Claude API `claude-sonnet-5-6` when deployed; the developer's Claude Code login for local testing): free text -> requirements; shortlist rationale. Model ids from Claude are validated against the candidate list (invented ids dropped and counted).
+- Deterministic license policy (`licenses.py`: permissive / conditional / non-commercial / unknown) and size/language filters.
+- 109 offline tests (incl. both Claude backends against stubs); 24-case eval with rule scorers, an LLM judge, a naive baseline and a CI quality gate.
+
+## Integration friction found
+| # | Friction (probed live 2026-12-24) | Impact on an integrator | Evidence |
+|---|---|---|---|
+| F1 | `language=de` is silently ignored; any value (even `zz`) returns the same list. `filter=de` works | Language-specific queries return English/global models with no error | `tests/test_live.py`, baseline: 27.3% language match |
+| F2 | `license=apache-2.0` is silently ignored; `filter=license:apache-2.0` works | License filtering looks done but isn't | `connectors/hub.py` docstring |
+| F3 | Unknown `pipeline_tag` (typo) returns `200 []` | Looks like "no models exist" | `test_unknown_task_fails_loudly_instead_of_empty_list` |
+| F4 | Missing model returns `401 Invalid username or password` to anonymous callers | Integrators debug credentials for a typo in a repo id | `test_anonymous_401_on_model_info_means_missing_or_private` |
+| F5 | `limit` > 1000 silently clamped; `X-Total-Count` is exposed in CORS but never sent | Silent truncation, no way to size a result set | `test_limit_is_capped_and_link_pagination_followed` |
+| F6 | Rate limit only in IETF-draft `RateLimit: "api";r=..;t=..` | Common retry helpers don't parse it, so clients hit 429s | `test_ietf_ratelimit_header_triggers_pause` |
+| F7 | License is not a field: tag, `cardData.license`, or `other` + `license_name`, or missing | Every integrator re-implements license extraction | `licenses.py`, `test_licenses.py` |
+| F8 | `expand[]=cardData` can't select sub-fields and includes `model-index`: a 25-model `sentence-similarity` page in Chinese is **3.14 MB vs 21.7 KB** without it | Slow pages, large caches; drove fixtures from 9.8 MB to 1.4 MB once removed | `connectors/hub.py` `LIST_FIELDS` |
+
+## Fixes
+| # | What I did in my code | What I'd suggest upstream |
+|---|---|---|
+| F1/F2 | Send `filter=<lang>` / `filter=license:<id>`; test asserts `language=` is never sent | Honour `language=`/`license=` or return `400` for unknown params; document `filter=` with examples |
+| F3 | Validate tasks client-side against a known list; raise `UnknownTaskError` | Return `400` with the valid tags, as `expand[]` already does |
+| F4 | Map anonymous 401 on model detail to `ModelNotFoundOrPrivate` with an explanation | Return `404 "not found or private"`; keep 401 for bad tokens |
+| F5 | Cap at 1000, follow `Link` cursors | Send `X-Total-Count` (it is already listed as exposed), or a `warning` header on clamping |
+| F6 | Parse the structured header; pause when `r=0` | Also send `Retry-After` on 429 for compatibility |
+| F7 | `extract_license()` reads all three places; `other` resolved via one detail call | A top-level `license` field (SPDX id or `license_name`) in list results |
+| F8 | List without `cardData`; fetch details only for `license:other` | Allow `expand[]=cardData.license` (sub-field selection) |
+
+## Metrics
+Two runs. The **24-case** run (`evals/reports/latest.md`, 2026-12-24) used the offline fake LLM and recorded Hub responses.
+The **12-case real-Claude** run (`evals/reports/claude_code/latest.md`, 2026-12-25) used real Claude through the
+developer's Claude Code subscription (`opus` for the steps, `sonnet` as judge, 36 calls). It is a small sample:
+read it as a direction, not a precise score. Deployed use would run on the Claude API with a key.
+
+| Metric | Fake LLM, 24 cases | Real Claude, 12 cases | Target |
+|---|---|---|---|
+| Recommended models unusable commercially: naive -> Scout | 11.4% -> **0.0%** (105 models) | 16.4% -> **0.0%** (48 models) | 0% |
+| Recommended models tagged with requested language: naive -> Scout | 27.3% -> **60.0%** (55 models) | 31.4% -> **68.8%** (32 models) | > naive |
+| Invented model ids | 0 | 0 | 0 |
+| Requirements: task exact match | 75.0% | **100%** | >= 90% |
+| Requirements: languages / commercial / size cap | 91.7% / 95.8% / 100% | 91.7% / 100% / 100% | - |
+| Judge usefulness (0-1) | 1.0 (fake judge, means little) | **0.54** (Claude judge) | >= 0.75 per case |
+| End-to-end case pass rate (all scorers) | 54.2% | **16.7%** (2 of 12) | gate 50% |
+| Errors / latency p50 | 0 / - | 0 / 37.5 s per case | 0 |
+| Hub calls per run | 2-4 | not measured | <= 6 |
+
+What the real run says: Claude fixed the requirements step (every task right, up from 75%). The case pass rate
+fell because the real judge is strict where the fake one was not. In 9 of the 10 failures the judge said the
+shortlist holds models of the right Hub `pipeline_tag` that do the wrong job, for example sentiment models
+for an "urgency" or "fraud" classifier. `pipeline_tag` is too coarse to find models for a specific job
+(most `text-classification` downloads are sentiment models), so the shortlist step needs a second search pass
+on task keywords before it is useful. That is the next fix, and the 0% license and 0 invented-id results do not depend on it.
+
+## What I'd do in week 1 as your FDE
+1. **Days 1-2, listen:** read the last 50 forum/GitHub issues tagged "API" and sit in on 3 calls with teams integrating the Hub, to rank F1-F8 by how often they bite.
+2. **Days 3-4, ship:** a PR that returns `400` for unknown `pipeline_tag`/params (F1-F3), with tests, plus a docs page "Filtering models from the API" with copy-paste examples.
+3. **Day 5, measure:** turn this repo's 24-case eval into a public regression suite for the list endpoint, run nightly, so silent behaviour changes surface as a failing check instead of a support thread.
+
+## Limitations (honest)
+- Real-Claude numbers come from a 12-case sample on the developer's Claude Code subscription (local testing). The Claude API path is unit-tested against stubs only; a keyed run on all 24 cases is the next step before raising the gate.
+- The shortlist is the weak layer: with a strict judge only 2 of 12 cases pass, because `pipeline_tag` search returns models that do a different job (see Metrics).
+- Language verification relies on repo tags; untagged models are flagged "language unverified", not tested.
+- The license policy is an engineering triage, not legal advice; "conditional" licenses are flagged for review.
+- 60% language match is limited by Hub tagging (many strong multilingual models are untagged), not by the query.

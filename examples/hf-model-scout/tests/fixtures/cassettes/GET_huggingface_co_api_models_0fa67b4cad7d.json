@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=5&pipeline_tag=text-ranking&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:51 GMT",
+      "etag": "W/\"e0a-WpDi/2F/wo3tRgyP8b/yP67NztI\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c23-507c7652104b9af05afb36ce",
+      "ratelimit": "\"api\";r=388;t=159",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=5.538286998867989",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=text-ranking&sort=downloads&direction=-1&limit=5&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6MTk3NDcyNCwiX2lkIjp7IiRndCI6IjYyMWZmZGMxMzY0NjhkNzA5ZjE3YTIwZCJ9fSx7ImRvd25sb2FkcyI6eyIkbHQiOjE5NzQ3MjR9fSx7ImRvd25sb2FkcyI6bnVsbH1dLCJzZWFyY2hTZXF1ZW5jZVRva2VuIjoiQ00yS3d3SWFDU0VBQUFBQXhDRStRUm9PV2d4aUgvM0JOa2FOY0o4WG9nMGlEbG9NWWgvOXdUWkdqWENmRjZJTiJ9>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "-1blFbazfGhc_CXo-7pkq7Lb7Wbw9N6kojYXTBUPEAp7O0CL4fTqlQ==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"621ffdc136468d709f17a20e\",\"id\":\"cross-encoder/ms-marco-MiniLM-L6-v2\",\"gated\":false,\"lastModified\":\"2026-08-09T15:22:24.000Z\",\"likes\":338,\"downloads\":46734926,\"safetensors\":{\"parameters\":{\"I64\":512,\"F32\":22713601},\"total\":22714113,\"totalFileSize\":90870598},\"tags\":[\"sentence-transformers\",\"pytorch\",\"jax\",\"onnx\",\"safetensors\",\"openvino\",\"bert\",\"text-classification\",\"transformers\",\"text-ranking\",\"en\",\"dataset:sentence-transformers/msmarco\",\"base_model:cross-encoder/ms-marco-MiniLM-L12-v2\",\"base_model:quantized:cross-encoder/ms-marco-MiniLM-L12-v2\",\"license:apache-2.0\",\"text-embeddings-inference\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-ranking\"},{\"_id\":\"6ae2349dc7eaf668db3e3540\",\"id\":\"hindsight-ai/hs-rerank-1\",\"gated\":false,\"lastModified\":\"2026-11-25T17:48:26.000Z\",\"likes\":21,\"downloads\":2498594,\"safetensors\":{\"parameters\":{\"F16\":113794177},\"total\":113794177,\"totalFileSize\":227593826},\"tags\":[\"sentence-transformers\",\"onnx\",\"safetensors\",\"modernbert\",\"cross-encoder\",\"reranker\",\"multilingual\",\"text-embeddings-inference\",\"hindsight\",\"text-ranking\",\"en\",\"es\",\"fr\",\"de\",\"pt\",\"ja\",\"ko\",\"zh\",\"base_model:jhu-clsp/mmBERT-small\",\"base_model:finetune:jhu-clsp/mmBERT-small\",\"license:mit\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-ranking\"},{\"_id\":\"629722f365c0fc78a71df16b\",\"id\":\"cross-encoder/mmarco-mMiniLMv2-L12-H384-v1\",\"gated\":false,\"lastModified\":\"2025-04-15T08:03:02.000Z\",\"likes\":86,\"downloads\":2129351,\"safetensors\":{\"parameters\":{\"I64\":514,\"F32\":117641089},\"total\":117641603,\"totalFileSize\":470592698},\"tags\":[\"sentence-transformers\",\"pytorch\",\"onnx\",\"safetensors\",\"openvino\",\"xlm-roberta\",\"text-classification\",\"transformers\",\"text-ranking\",\"en\",\"ar\",\"zh\",\"nl\",\"fr\",\"de\",\"hi\",\"in\",\"it\",\"ja\",\"pt\",\"ru\",\"es\",\"vi\",\"multilingual\",\"dataset:unicamp-dl/mmarco\",\"base_model:nreimers/mMiniLMv2-L12-H384-distilled-from-XLMR-Large\",\"base_model:quantized:nreimers/mMiniLMv2-L12-H384-distilled-from-XLMR-Large\",\"license:apache-2.0\",\"text-embeddings-inference\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-ranking\"},{\"_id\":\"669b777af1356d2d96d410d3\",\"id\":\"Alibaba-NLP/gte-multilingual-reranker-base\",\"gated\":false,\"lastModified\":\"2026-11-21T09:29:47.000Z\",\"likes\":199,\"downloads\":2125234,\"safetensors\":{\"parameters\":{\"F16\":305959681},\"total\":305959681,\"totalFileSize\":611934706},\"tags\":[\"sentence-transformers\",\"safetensors\",\"gte\",\"text-classification\",\"transformers\",\"text-embeddings-inference\",\"text-ranking\",\"af\",\"ar\",\"az\",\"be\",\"bg\",\"bn\",\"ca\",\"ceb\",\"cs\",\"cy\",\"da\",\"de\",\"el\",\"en\",\"es\",\"et\",\"eu\",\"fa\",\"fi\",\"fr\",\"gl\",\"gu\",\"he\",\"hi\",\"hr\",\"ht\",\"hu\",\"hy\",\"id\",\"is\",\"it\",\"ja\",\"jv\",\"ka\",\"kk\",\"km\",\"kn\",\"ko\",\"ky\",\"lo\",\"lt\",\"lv\",\"mk\",\"ml\",\"mn\",\"mr\",\"ms\",\"my\",\"ne\",\"nl\",\"no\",\"pa\",\"pl\",\"pt\",\"qu\",\"ro\",\"ru\",\"si\",\"sk\",\"sl\",\"so\",\"sq\",\"sr\",\"sv\",\"sw\",\"ta\",\"te\",\"th\",\"tl\",\"tr\",\"uk\",\"ur\",\"vi\",\"yo\",\"zh\",\"arxiv:2407.19669\",\"license:apache-2.0\",\"region:us\"],\"pipeline_tag\":\"text-ranking\"},{\"_id\":\"621ffdc136468d709f17a20d\",\"id\":\"cross-encoder/ms-marco-MiniLM-L4-v2\",\"gated\":false,\"lastModified\":\"2025-08-29T14:36:22.000Z\",\"likes\":18,\"downloads\":1974724,\"safetensors\":{\"parameters\":{\"I64\":512,\"F32\":19164673},\"total\":19165185,\"totalFileSize\":76671186},\"tags\":[\"sentence-transformers\",\"pytorch\",\"jax\",\"onnx\",\"safetensors\",\"openvino\",\"bert\",\"text-classification\",\"transformers\",\"text-ranking\",\"en\",\"dataset:sentence-transformers/msmarco\",\"base_model:cross-encoder/ms-marco-MiniLM-L12-v2\",\"base_model:quantized:cross-encoder/ms-marco-MiniLM-L12-v2\",\"license:apache-2.0\",\"text-embeddings-inference\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"text-ranking\"}]"
+  }
+}

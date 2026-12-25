@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=5&pipeline_tag=question-answering&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:56 GMT",
+      "etag": "W/\"988-tB6Tqdx+01z43b4qmvUZ+jcMPGo\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c28-3cb6b0851dc7bf303f568d30",
+      "ratelimit": "\"api\";r=375;t=154",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=15.904912997037172",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=question-answering&sort=downloads&direction=-1&limit=5&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6ODQ0MjMsIl9pZCI6eyIkZ3QiOiI2MjFmZmRjMTM2NDY4ZDcwOWYxN2UxMjYifX0seyJkb3dubG9hZHMiOnsiJGx0Ijo4NDQyM319LHsiZG93bmxvYWRzIjpudWxsfV0sInNlYXJjaFNlcXVlbmNlVG9rZW4iOiJDSStwendJYUNTRUFBQUFBY0p6MFFCb09XZ3hpSC8zQk5rYU5jSjhYNFNZaURsb01ZaC85d1RaR2pYQ2ZGK0VtIn0%3D>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "mbA_KRab_HIZhSU_Ip6J5gS5c-I9H7ICzbo84Nm83GVbtaLY-rPEvg==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"621ffdc136468d709f17a5fd\",\"id\":\"deepset/roberta-base-squad2\",\"gated\":false,\"lastModified\":\"2024-09-24T15:48:47.000Z\",\"likes\":964,\"downloads\":275071,\"safetensors\":{\"parameters\":{\"F32\":124056578,\"I64\":514},\"total\":124057092,\"totalFileSize\":496254442},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"rust\",\"safetensors\",\"roberta\",\"question-answering\",\"en\",\"dataset:squad_v2\",\"base_model:FacebookAI/roberta-base\",\"base_model:finetune:FacebookAI/roberta-base\",\"license:cc-by-4.0\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"question-answering\"},{\"_id\":\"621ffdc136468d709f17a5e5\",\"id\":\"deepset/bert-large-uncased-whole-word-masking-squad2\",\"gated\":false,\"lastModified\":\"2024-09-24T15:54:10.000Z\",\"likes\":31,\"downloads\":191961,\"safetensors\":{\"parameters\":{\"F32\":335143938},\"total\":335143938,\"totalFileSize\":1340622760},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"jax\",\"safetensors\",\"bert\",\"question-answering\",\"en\",\"dataset:squad_v2\",\"license:cc-by-4.0\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"question-answering\"},{\"_id\":\"621ffdc136468d709f17e135\",\"id\":\"monologg/koelectra-small-v2-distilled-korquad-384\",\"gated\":false,\"lastModified\":\"2023-06-12T12:30:35.000Z\",\"likes\":7,\"downloads\":165072,\"safetensors\":{\"parameters\":{\"F32\":13698306},\"total\":13698306,\"totalFileSize\":54816976},\"tags\":[\"transformers\",\"pytorch\",\"tflite\",\"safetensors\",\"electra\",\"question-answering\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"question-answering\"},{\"_id\":\"621ffdc036468d709f174341\",\"id\":\"distilbert/distilbert-base-cased-distilled-squad\",\"gated\":false,\"lastModified\":\"2024-05-06T13:46:31.000Z\",\"likes\":281,\"downloads\":104305,\"safetensors\":{\"parameters\":{\"F32\":65192450},\"total\":65192450,\"totalFileSize\":260782156},\"tags\":[\"transformers\",\"pytorch\",\"tf\",\"rust\",\"safetensors\",\"openvino\",\"distilbert\",\"question-answering\",\"en\",\"dataset:squad\",\"arxiv:1910.01108\",\"arxiv:1910.09700\",\"license:apache-2.0\",\"model-index\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"question-answering\"},{\"_id\":\"621ffdc136468d709f17e126\",\"id\":\"monologg/koelectra-base-v3-finetuned-korquad\",\"gated\":false,\"lastModified\":\"2023-06-12T12:29:43.000Z\",\"likes\":7,\"downloads\":84423,\"safetensors\":{\"parameters\":{\"I64\":512,\"F32\":112332290},\"total\":112332802,\"totalFileSize\":449357300},\"tags\":[\"transformers\",\"pytorch\",\"safetensors\",\"electra\",\"question-answering\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"question-answering\"}]"
+  }
+}

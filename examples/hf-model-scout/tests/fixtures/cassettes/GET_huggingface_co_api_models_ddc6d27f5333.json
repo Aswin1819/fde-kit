@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=5&pipeline_tag=object-detection&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:52 GMT",
+      "etag": "W/\"99e-L9VR9lo0CWe8i8t7x29uSHjbB6w\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c24-39cd2f8e25e8ed784a569a84",
+      "ratelimit": "\"api\";r=386;t=158",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=15.4231480024755",
+      "link": "<https://huggingface.co/api/models?pipeline_tag=object-detection&sort=downloads&direction=-1&limit=5&expand=downloads&expand=likes&expand=gated&expand=lastModified&expand=tags&expand=pipeline_tag&expand=safetensors&cursor=eyIkb3IiOlt7ImRvd25sb2FkcyI6MzE0Mzc1LCJfaWQiOnsiJGd0IjoiNjk2ZjUxNjg4NmFhZmJlMTg4ODRkYWJjIn19LHsiZG93bmxvYWRzIjp7IiRsdCI6MzE0Mzc1fX0seyJkb3dubG9hZHMiOm51bGx9XSwic2VhcmNoU2VxdWVuY2VUb2tlbiI6IkNQekl0d0lhQ1NFQUFBQUFIREFUUVJvT1dneHBiMUZvaHFyNzRZaUUycndpRGxvTWFXOVJhSWFxKytHSWhOcTgifQ%3D%3D>; rel=\"next\"",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 00a0f60c17ef48e355a656be0c3da1de.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "lCXDfXhTVzbpfH5TMfl7zKBI4tHJvCCQ8TAyMsgDuXJs_-3Gx0xhbw==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"665fb489a81a47e8819fb03a\",\"id\":\"PekingU/rtdetr_r101vd_coco_o365\",\"gated\":false,\"lastModified\":\"2024-07-01T14:17:49.000Z\",\"likes\":24,\"downloads\":1146992,\"safetensors\":{\"parameters\":{\"F32\":76798700},\"total\":76798700,\"totalFileSize\":307331000},\"tags\":[\"transformers\",\"safetensors\",\"rt_detr\",\"object-detection\",\"vision\",\"en\",\"dataset:coco\",\"arxiv:2304.08069\",\"license:apache-2.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"object-detection\"},{\"_id\":\"634929bd8146350b3a4cadaf\",\"id\":\"microsoft/table-transformer-structure-recognition\",\"gated\":false,\"lastModified\":\"2023-09-06T14:50:49.000Z\",\"likes\":236,\"downloads\":1088574,\"safetensors\":{\"parameters\":{\"F32\":28847819},\"total\":28847819,\"totalFileSize\":115434268},\"tags\":[\"transformers\",\"pytorch\",\"safetensors\",\"table-transformer\",\"object-detection\",\"arxiv:2110.00061\",\"license:mit\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"object-detection\"},{\"_id\":\"6267bd8e33e1845bf1fe86a2\",\"id\":\"hustvl/yolos-small\",\"gated\":false,\"lastModified\":\"2024-05-08T07:49:12.000Z\",\"likes\":100,\"downloads\":664256,\"safetensors\":{\"parameters\":{\"F32\":30684768},\"total\":30684768,\"totalFileSize\":122763274},\"tags\":[\"transformers\",\"pytorch\",\"safetensors\",\"yolos\",\"object-detection\",\"vision\",\"dataset:coco\",\"arxiv:2106.00666\",\"license:apache-2.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"object-detection\"},{\"_id\":\"634928653d8dc83a55cbdcc0\",\"id\":\"microsoft/table-transformer-detection\",\"gated\":false,\"lastModified\":\"2023-09-06T14:49:09.000Z\",\"likes\":435,\"downloads\":483078,\"safetensors\":{\"parameters\":{\"F32\":28818631},\"total\":28818631,\"totalFileSize\":115317516},\"tags\":[\"transformers\",\"pytorch\",\"safetensors\",\"table-transformer\",\"object-detection\",\"arxiv:2110.00061\",\"license:mit\",\"endpoints_compatible\",\"deploy:sagemaker\",\"region:us\"],\"pipeline_tag\":\"object-detection\"},{\"_id\":\"696f516886aafbe18884dabc\",\"id\":\"PaddlePaddle/PP-DocLayoutV3_safetensors\",\"gated\":false,\"lastModified\":\"2026-09-30T05:01:30.000Z\",\"likes\":54,\"downloads\":314375,\"safetensors\":{\"parameters\":{\"F32\":33288957},\"total\":33288957,\"totalFileSize\":133270468},\"tags\":[\"transformers\",\"safetensors\",\"pp_doclayout_v3\",\"object-detection\",\"PaddleOCR\",\"PaddlePaddle\",\"image-segmentation\",\"ocr\",\"layout\",\"layout_detection\",\"en\",\"zh\",\"multilingual\",\"arxiv:2606.23344\",\"base_model:PaddlePaddle/PP-DocLayoutV3\",\"base_model:finetune:PaddlePaddle/PP-DocLayoutV3\",\"license:apache-2.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"object-detection\"}]"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models/Qwen/Qwen2.5-Math-PRM-7B"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Thu, 24 Dec 2026 14:28:21 GMT",
+      "etag": "W/\"b54-lFIp8hh8T+it0xWvJRLXyQ8av50\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2d2c05-56eaea7c6fb781a92c8f26b6",
+      "ratelimit": "\"api\";r=419;t=189",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 8b6dd0d472e21058db2ca2ab69bddafa.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "BLR50-P4",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "SynugD6geeUF-pJYqR0EcjRpko2JSGbhu05LCZhdXXQG_YUzDyTA4A==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "{\"_id\":\"67850e568c716c86343b3056\",\"id\":\"Qwen/Qwen2.5-Math-PRM-7B\",\"private\":false,\"pipeline_tag\":\"text-classification\",\"library_name\":\"transformers\",\"tags\":[\"transformers\",\"safetensors\",\"qwen2\",\"feature-extraction\",\"reward model\",\"text-classification\",\"custom_code\",\"en\",\"zh\",\"arxiv:2412.06559\",\"arxiv:2501.07301\",\"base_model:Qwen/Qwen2.5-Math-7B-Instruct\",\"base_model:finetune:Qwen/Qwen2.5-Math-7B-Instruct\",\"license:other\",\"text-embeddings-inference\",\"endpoints_compatible\",\"region:us\"],\"downloads\":603161,\"likes\":91,\"modelId\":\"Qwen/Qwen2.5-Math-PRM-7B\",\"author\":\"Qwen\",\"sha\":\"0610740060112df12585d00a1c5f4624d2f59051\",\"lastModified\":\"2025-01-17T09:14:55.000Z\",\"gated\":false,\"disabled\":false,\"widgetData\":[{\"text\":\"I like you. I love you\"}],\"model-index\":null,\"config\":{\"architectures\":[\"Qwen2ForProcessRewardModel\"],\"auto_map\":{\"AutoConfig\":\"configuration_qwen2_rm.Qwen2RMConfig\",\"AutoModel\":\"modeling_qwen2_rm.Qwen2ForProcessRewardModel\"},\"model_type\":\"qwen2\",\"tokenizer_config\":{\"bos_token\":null,\"eos_token\":\"<|im_end|>\",\"unk_token\":null,\"pad_token\":\"<|endoftext|>\",\"chat_template\":\"{% for message in messages %}{% if loop.first and messages[0]['role'] != 'system' %}{{ '<|im_start|>system\\nYou are a helpful assistant.<|im_end|>\\n' }}{% endif %}{% if loop.last %}{{'<|im_start|>' + message['role'] + '\\n' + message['content'] + '<|im_end|>'}}{% else %}{{'<|im_start|>' + message['role'] + '\\n' + message['content'] + '<|im_end|>' + '\\n'}}{% endif %}{% endfor %}{{ '<|endoftext|>' }}\"}},\"cardData\":{\"license\":\"other\",\"license_name\":\"qwen\",\"license_link\":\"https://huggingface.co/Qwen/Qwen2.5-Math-PRM-7B/blob/main/LICENSE\",\"language\":[\"en\",\"zh\"],\"pipeline_tag\":\"text-classification\",\"library_name\":\"transformers\",\"tags\":[\"reward model\"],\"base_model\":[\"Qwen/Qwen2.5-Math-7B-Instruct\"]},\"transformersInfo\":{\"auto_model\":\"AutoModel\",\"custom_class\":\"modeling_qwen2_rm.Qwen2ForProcessRewardModel\",\"pipeline_tag\":\"feature-extraction\",\"processor\":\"AutoTokenizer\"},\"siblings\":[{\"rfilename\":\".gitattributes\"},{\"rfilename\":\"LICENSE\"},{\"rfilename\":\"README.md\"},{\"rfilename\":\"config.json\"},{\"rfilename\":\"configuration.json\"},{\"rfilename\":\"configuration_qwen2_rm.py\"},{\"rfilename\":\"generation_config.json\"},{\"rfilename\":\"merges.txt\"},{\"rfilename\":\"model-00001-of-00004.safetensors\"},{\"rfilename\":\"model-00002-of-00004.safetensors\"},{\"rfilename\":\"model-00003-of-00004.safetensors\"},{\"rfilename\":\"model-00004-of-00004.safetensors\"},{\"rfilename\":\"model.safetensors.index.json\"},{\"rfilename\":\"modeling_qwen2_rm.py\"},{\"rfilename\":\"tokenizer.json\"},{\"rfilename\":\"tokenizer_config.json\"},{\"rfilename\":\"vocab.json\"}],\"spaces\":[\"jampuramprem/AxiomForgeAI\",\"Akshaymp/neurips26-repro-2602-22871-diffusion-stitching\"],\"createdAt\":\"2025-01-13T13:00:06.000Z\",\"safetensors\":{\"parameters\":{\"BF16\":7628472322},\"total\":7628472322,\"totalFileSize\":15257011840},\"usedStorage\":15256983860,\"hashAlgorithm\":\"sha1\",\"storageVersion\":1}"
+  }
+}
