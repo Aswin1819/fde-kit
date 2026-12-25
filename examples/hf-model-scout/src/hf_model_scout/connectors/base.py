@@ -50,7 +50,12 @@ DEFAULT_FIXTURE_DIR = Path(__file__).resolve().parents[3] / "tests" / "fixtures"
 
 
 def derive_idempotency_key(method: str, path: str, body: Any) -> str:
-    """Deterministic key from the request content: the same logical write gets the same key."""
+    """Deterministic key from the request content.
+
+    Not the default: two deliberate identical writes (the same note twice) would share a
+    key and the server would drop the second. Pass it as ``idempotency_key=`` when a
+    re-run of the same job must not write twice.
+    """
     raw = json.dumps([method.upper(), path, body], sort_keys=True, default=str).encode()
     return str(uuid.UUID(hashlib.sha256(raw).hexdigest()[:32]))
 
@@ -58,14 +63,14 @@ def derive_idempotency_key(method: str, path: str, body: Any) -> str:
 class RestConnector:
     #: Override in subclasses.
     name: ClassVar[str] = "rest"
-    base_url: ClassVar[str] = ""
+    base_url: str = ""
     auth: Auth = NoAuth()
     paginator: Paginator = NoPagination()
     retry: RetryPolicy = RetryPolicy()
     timeout: float = 30.0
     requests_per_second: float | None = None
     idempotency_header: str | None = "Idempotency-Key"
-    user_agent: str = "hugging-face-hub-fde/0.1 (+https://github.com/your-handle/hugging-face-hub-fde)"
+    user_agent: str = "hugging-face-hub-fde/0.1 (+https://github.com/Aswin1819/fde-kit)"
     #: Query params that should not affect fixture matching (timestamps, nonces).
     fixture_ignore_params: tuple[str, ...] = ()
 
@@ -139,8 +144,13 @@ class RestConnector:
         method = method.upper()
         hdrs = {**self.auth.headers(), **(headers or {})}
         query = merge_params(params, self.auth.params())
-        if method in _WRITE_METHODS and self.idempotency_header:
-            hdrs[self.idempotency_header] = idempotency_key or derive_idempotency_key(method, path, json_body)
+        # One key per logical call, reused across its retries, so a retried write is applied once.
+        keyed = method in _WRITE_METHODS and bool(self.idempotency_header)
+        if keyed and self.idempotency_header:
+            hdrs[self.idempotency_header] = idempotency_key or str(uuid.uuid4())
+        # POST/PATCH without an idempotency key may already have been applied when a 5xx or
+        # timeout comes back: retrying could write twice. 429 is safe (the server refused it).
+        unsafe_to_replay = method in _WRITE_METHODS and not keyed
 
         policy = self.retry
         for attempt in range(1, policy.max_attempts + 1):
@@ -155,7 +165,7 @@ class RestConnector:
                     response = self._client.request(method, path, params=query or None, json=json_body, headers=hdrs)
                 except httpx.TransportError as exc:  # includes timeouts
                     sp.set(error=type(exc).__name__)
-                    if policy.retry_transport_errors and attempt < policy.max_attempts:
+                    if policy.retry_transport_errors and not unsafe_to_replay and attempt < policy.max_attempts:
                         delay = policy.backoff(attempt)
                         log.warning(
                             "transport error, retrying",
@@ -181,9 +191,19 @@ class RestConnector:
                         self.throttle.block_for(min(info.reset_after, policy.max_delay))
                     return response
 
-                retryable = response.status_code in policy.retry_statuses
+                retryable = response.status_code in policy.retry_statuses and (
+                    response.status_code == 429 or not unsafe_to_replay
+                )
                 if retryable and attempt < policy.max_attempts:
                     delay = self._retry_delay(response.status_code, info, attempt)
+                    if delay > policy.max_delay:
+                        # Retrying sooner than the server asked only burns attempts on more 429s.
+                        raise error_for_status(
+                            response.status_code,
+                            f"{method} {_path_only(path)} -> HTTP {response.status_code}: the server asked to wait "
+                            f"{delay:.0f}s, longer than RetryPolicy.max_delay ({policy.max_delay:.0f}s).",
+                            request_id=response.headers.get("x-request-id"),
+                        )
                     log.warning(
                         "retryable status",
                         extra={
@@ -206,13 +226,12 @@ class RestConnector:
         raise AssertionError("unreachable")  # pragma: no cover
 
     def _retry_delay(self, status: int, info: RateLimitInfo, attempt: int) -> float:
+        """The server's own wait (which may exceed ``max_delay``), else capped backoff."""
         if info.retry_after is not None:
-            delay = info.retry_after
-        elif status == 429 and info.reset_after is not None:
-            delay = info.reset_after
-        else:
-            delay = self.retry.backoff(attempt)
-        return min(delay, self.retry.max_delay)
+            return float(info.retry_after)
+        if status == 429 and info.reset_after is not None:
+            return float(info.reset_after)
+        return self.retry.backoff(attempt)
 
     # -- helpers -------------------------------------------------------------
     def get_json(self, path: str, params: Params | None = None) -> Any:
@@ -230,11 +249,21 @@ class RestConnector:
         max_pages: int | None = None,
         max_items: int | None = None,
     ) -> Iterator[Any]:
-        """Yield items across pages. Always set a cap when exploring an unknown API."""
+        """Yield items across pages. Always set a cap when exploring an unknown API.
+
+        Raises ``ConnectorError`` if the server sends the walk back to a page it already
+        returned (a repeated cursor or next link), or points a next link at another host,
+        which would otherwise leak the auth headers there.
+        """
         pager = paginator or self.paginator
         url, query = path, pager.first(params or {})
         pages = items = 0
+        seen: set[tuple[str, str]] = set()
         while True:
+            key = (url, repr(sorted(query.items()) if isinstance(query, Mapping) else list(query)))
+            if key in seen:
+                raise ConnectorError(f"Pagination loop: the server repeated the request for {_path_only(url)}.")
+            seen.add(key)
             response = self.request("GET", url, params=query)
             payload = response.json()
             for item in pager.items(payload):
@@ -249,6 +278,9 @@ class RestConnector:
             if nxt is None:
                 return
             url, query = nxt
+            next_host = httpx.URL(url).host
+            if next_host and next_host != httpx.URL(self.base_url).host:
+                raise ConnectorError(f"Refusing to follow a next link to another host ({next_host}).")
 
 
 def _path_only(path: str) -> str:

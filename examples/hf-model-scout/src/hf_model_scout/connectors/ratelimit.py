@@ -96,6 +96,10 @@ class RetryPolicy:
     retry_transport_errors: bool = True
     jitter: bool = True
 
+    def __post_init__(self) -> None:
+        if self.max_attempts < 1:
+            raise ValueError("RetryPolicy.max_attempts must be at least 1 (1 means no retries).")
+
     def backoff(self, attempt: int, rng: Callable[[], float] = random.random) -> float:
         """Delay before retry number ``attempt`` (1-based). Full jitter by default."""
         cap = min(self.max_delay, self.base_delay * (2 ** (attempt - 1)))

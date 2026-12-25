@@ -24,16 +24,40 @@ import json
 import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlencode
 
 import httpx
 
+from ..pii import SENSITIVE_KEYS
 from .auth import SENSITIVE_HEADERS, SENSITIVE_PARAMS
 from .errors import FixtureMissingError
 
 # Headers that describe the wire encoding of the original body; the stored
 # body is already decoded, so replaying them would corrupt the response.
 _DROP_RESPONSE_HEADERS = frozenset({"content-encoding", "content-length", "transfer-encoding", "connection"})
+
+
+def _scrub(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {k: ("REDACTED" if str(k).lower() in SENSITIVE_KEYS else _scrub(v)) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_scrub(v) for v in obj]
+    return obj
+
+
+def scrub_body(text: str) -> str:
+    """Replace values under sensitive JSON keys (tokens, passwords, emails...) before a body is committed.
+
+    Only JSON bodies are scrubbed, and only by key, so recorded data stays realistic.
+    Review new cassettes for customer data the keys do not cover before committing them.
+    """
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return text
+    scrubbed = _scrub(data)
+    return text if scrubbed == data else json.dumps(scrubbed, ensure_ascii=False)
 
 
 class FixtureMode(enum.StrEnum):
@@ -135,7 +159,7 @@ class FixtureTransport(httpx.BaseTransport):
     def _save(self, path: Path, request: httpx.Request, response: httpx.Response) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            body: dict = {"text": response.content.decode("utf-8")}
+            body: dict = {"text": scrub_body(response.content.decode("utf-8"))}
         except UnicodeDecodeError:
             body = {"base64": base64.b64encode(response.content).decode()}
         record = {

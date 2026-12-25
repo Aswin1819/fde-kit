@@ -38,3 +38,15 @@ def test_json_log_lines_carry_trace_and_redact(capsys):
 def test_formatter_can_disable_redaction():
     rec = logging.LogRecord("x", logging.INFO, "", 0, "ana@example.com", None, None)
     assert json.loads(JsonFormatter(redact_pii=False).format(rec))["msg"] == "ana@example.com"
+
+
+def test_nested_extra_is_redacted():
+    record = logging.LogRecord("t", logging.INFO, __file__, 1, "msg", None, None)
+    record.params = {"email": "jane@acme.io", "note": "call +1 415-555-0199"}
+    out = json.loads(JsonFormatter().format(record))
+    assert "jane@acme.io" not in json.dumps(out) and "415-555-0199" not in json.dumps(out)
+
+
+def test_span_attributes_named_like_logrecord_fields_do_not_crash(caplog):
+    with caplog.at_level(logging.DEBUG), span("x", module="billing", args="a"):
+        pass

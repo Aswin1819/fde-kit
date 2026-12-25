@@ -41,4 +41,4 @@
 
 ## Failures (1)
 
-- `uc-11`: judge:usefulness: The first model genuinely lists Hindi and is a plausible fit with honest risks, and the third is clearly labelled as a fine-tuning base, but the second model (lxyuan) is presented as supporting Hindi 
+- `uc-11`: judge:usefulness: The first model genuinely lists Hindi and is a plausible fit with honest risks, and the third is clearly labelled as a fine-tuning base, but the second model (lxyuan) is presented as supporting Hindi

@@ -83,7 +83,12 @@ class CursorPagination(Paginator):
 
 
 class PageNumberPagination(Paginator):
-    """``?page=1&per_page=100``; stops on a short or empty page."""
+    """``?page=1&per_page=100``; stops on an empty page.
+
+    Many servers cap the page size below what you ask for, so a short page does not
+    mean the end. Set ``stop_on_short_page=True`` only if the API documents that it
+    always honours ``page_size``: it saves the final empty request.
+    """
 
     def __init__(
         self,
@@ -92,37 +97,52 @@ class PageNumberPagination(Paginator):
         size_param: str = "per_page",
         page_size: int = 100,
         start: int = 1,
+        stop_on_short_page: bool = False,
     ) -> None:
         self.items_path = items_path
         self.page_param = page_param
         self.size_param = size_param
         self.page_size = page_size
         self.start = start
+        self.stop_on_short_page = stop_on_short_page
 
     def first(self, params):
         return {**params, self.page_param: self.start, self.size_param: self.page_size}
 
     def next(self, response, url, params, payload) -> NextRequest:
-        if len(self.items(payload)) < self.page_size:
+        received = len(self.items(payload))
+        if received == 0 or (self.stop_on_short_page and received < self.page_size):
             return None
         return url, {**params, self.page_param: int(params[self.page_param]) + 1}
 
 
 class OffsetPagination(Paginator):
-    """``?offset=0&limit=100``; stops on a short or empty page."""
+    """``?offset=0&limit=100``; stops on an empty page.
+
+    The offset advances by the number of items actually received, so a server that
+    returns fewer than ``limit`` items per page never causes skipped rows. See
+    ``PageNumberPagination`` for ``stop_on_short_page``.
+    """
 
     def __init__(
-        self, items_path: str | None = None, offset_param: str = "offset", limit_param: str = "limit", limit: int = 100
+        self,
+        items_path: str | None = None,
+        offset_param: str = "offset",
+        limit_param: str = "limit",
+        limit: int = 100,
+        stop_on_short_page: bool = False,
     ) -> None:
         self.items_path = items_path
         self.offset_param = offset_param
         self.limit_param = limit_param
         self.limit = limit
+        self.stop_on_short_page = stop_on_short_page
 
     def first(self, params):
         return {**params, self.offset_param: 0, self.limit_param: self.limit}
 
     def next(self, response, url, params, payload) -> NextRequest:
-        if len(self.items(payload)) < self.limit:
+        received = len(self.items(payload))
+        if received == 0 or (self.stop_on_short_page and received < self.limit):
             return None
-        return url, {**params, self.offset_param: int(params[self.offset_param]) + self.limit}
+        return url, {**params, self.offset_param: int(params[self.offset_param]) + received}

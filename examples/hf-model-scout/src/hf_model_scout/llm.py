@@ -233,6 +233,8 @@ class ClaudeCodeClient:
             ClaudeCodeClient._calls += 1
 
     def command(self, system: str) -> list[str]:
+        if not self.cli:
+            raise LLMUnavailable("Claude Code CLI not found: install it, or set LLM_PROVIDER=anthropic|fake.")
         cmd = [self.cli, "-p", "--output-format", "json", "--model", self.model, *CLAUDE_CODE_FLAGS]
         if self.effort:
             cmd += ["--effort", self.effort]
@@ -397,19 +399,36 @@ _TYPES: dict[str, tuple[type, ...]] = {
 }
 
 
+_DECODER = json.JSONDecoder()
+
+
 def extract_json(text: str) -> Any:
-    """Parse the first JSON object/array in a model response (tolerates ``` fences and prose)."""
+    """Parse the first JSON object/array in a model response (tolerates ``` fences and prose).
+
+    Fenced blocks are tried first. Otherwise every ``{`` or ``[`` is tried in order and
+    the first one that starts a complete JSON value wins, so stray braces in prose
+    ("use {name}") and a second object later in the text do not break parsing.
+    """
     candidates = [m.group(1) for m in _FENCE.finditer(text)] + [text]
     for cand in candidates:
-        cand = cand.strip()
-        for opener, closer in (("{", "}"), ("[", "]")):
-            start, end = cand.find(opener), cand.rfind(closer)
-            if start != -1 and end > start:
-                try:
-                    return json.loads(cand[start : end + 1])
-                except json.JSONDecodeError:
-                    continue
+        for i, ch in enumerate(cand):
+            if ch not in "{[":
+                continue
+            try:
+                value, _end = _DECODER.raw_decode(cand, i)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(value, (dict, list)):
+                return value
     raise LLMError(f"No JSON found in model output: {text[:200]!r}")
+
+
+def _is_type(value: Any, name: str) -> bool:
+    if isinstance(value, bool):
+        return name == "boolean"
+    if name == "integer":  # JSON has one number type: 3.0 is a valid integer
+        return isinstance(value, int) or (isinstance(value, float) and value.is_integer())
+    return isinstance(value, _TYPES[name])
 
 
 def schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
@@ -418,9 +437,10 @@ def schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[s
     want = schema.get("type")
     if want:
         names = want if isinstance(want, list) else [want]
-        ok = any(
-            isinstance(value, _TYPES[n]) and not (n in ("integer", "number") and isinstance(value, bool)) for n in names
-        )
+        unknown = [n for n in names if n not in _TYPES]
+        if unknown:
+            raise ValueError(f"schema_errors: unsupported type(s) {unknown} at {path}")
+        ok = any(_is_type(value, n) for n in names)
         if not ok:
             return [f"{path}: expected {'/'.join(names)}, got {type(value).__name__}"]
     if "enum" in schema and value not in schema["enum"]:

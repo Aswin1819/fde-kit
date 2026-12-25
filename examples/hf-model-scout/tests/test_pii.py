@@ -73,3 +73,20 @@ def test_overlaps_prefer_longest_and_keep_text():
     text = "a 192.168.100.200 b"
     assert redact(text) == "a [IP_ADDRESS] b"
     assert not contains_pii("nothing to see here")
+
+
+@pytest.mark.parametrize(
+    "secret",
+    [
+        "sk-proj-" + "A1b2C3d4" * 4,
+        "sk_live_" + "a1B2c3D4" * 3,
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
+        "Bearer abcdefghijklmnopqrstuvwxyz123456",
+    ],
+)
+def test_common_key_formats_are_redacted(secret):
+    assert secret not in redact(f"config: {secret} end")
+
+
+def test_timestamps_are_not_cards():
+    assert redact("created_at_ms=1700000000006") == "created_at_ms=1700000000006"

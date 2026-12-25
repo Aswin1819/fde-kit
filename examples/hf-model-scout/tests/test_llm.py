@@ -304,3 +304,24 @@ def test_claude_code_real_call():
         schema={"type": "object", "required": ["answer"]},
     )
     assert out["answer"] == 4
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ('[{"a": 1}]', [{"a": 1}]),  # a top-level array stays an array
+        ('Here {"a": 1} and {"b": 2}', {"a": 1}),  # first object wins
+        ('Use {name} as a placeholder. {"a": 1}', {"a": 1}),  # stray braces in prose
+        ('```json\n{"a": [1, 2]}\n```', {"a": [1, 2]}),
+    ],
+)
+def test_extract_json_edge_cases(text, expected):
+    assert llm_mod.extract_json(text) == expected
+
+
+def test_schema_integer_accepts_whole_floats_and_rejects_unknown_types():
+    assert llm_mod.schema_errors(3.0, {"type": "integer"}) == []
+    assert llm_mod.schema_errors(3.5, {"type": "integer"})
+    assert llm_mod.schema_errors(True, {"type": "integer"})
+    with pytest.raises(ValueError):
+        llm_mod.schema_errors(1, {"type": "int"})

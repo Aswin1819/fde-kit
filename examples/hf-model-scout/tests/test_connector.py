@@ -12,6 +12,7 @@ from hf_model_scout.connectors import (
     AuthError,
     BearerTokenEnv,
     ConfigError,
+    ConnectorError,
     CursorPagination,
     FixtureMissingError,
     LinkHeaderPagination,
@@ -121,7 +122,65 @@ def test_idempotency_key_is_stable_across_retries():
     conn, _ = make(handler)
     conn.post_json("/notes", {"text": "hi"})
     assert keys[0] and keys[0] == keys[1]
-    assert keys[0] == derive_idempotency_key("POST", "/notes", {"text": "hi"})
+
+
+def test_identical_writes_get_different_keys_unless_derived():
+    keys = []
+
+    def handler(req):
+        keys.append(req.headers.get("Idempotency-Key"))
+        return httpx.Response(201, json={})
+
+    conn, _ = make(handler)
+    conn.post_json("/notes", {"text": "hi"})
+    conn.post_json("/notes", {"text": "hi"})
+    assert keys[0] != keys[1]  # two deliberate notes are two writes
+    derived = derive_idempotency_key("POST", "/notes", {"text": "hi"})
+    conn.post_json("/notes", {"text": "hi"}, idempotency_key=derived)
+    assert keys[2] == derived == derive_idempotency_key("POST", "/notes", {"text": "hi"})
+
+
+def test_unkeyed_post_is_not_retried_on_5xx_or_timeout():
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        return httpx.Response(502)
+
+    conn, _ = make(handler)
+    conn.idempotency_header = None
+    with pytest.raises(ServerError):
+        conn.post_json("/notes", {"text": "hi"})
+    assert len(calls) == 1
+
+    def timeout(req):
+        calls.append(1)
+        raise httpx.ReadTimeout("slow", request=req)
+
+    conn2, _ = make(timeout)
+    conn2.idempotency_header = None
+    calls.clear()
+    with pytest.raises(TransportError):
+        conn2.post_json("/notes", {"text": "hi"})
+    assert len(calls) == 1
+
+
+def test_retry_after_longer_than_max_delay_raises_instead_of_hammering():
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        return httpx.Response(429, headers={"Retry-After": "120"})
+
+    conn, sleeps = make(handler)
+    with pytest.raises(RateLimitedError, match="120s"):
+        conn.get_json("/x")
+    assert len(calls) == 1 and sleeps == []
+
+
+def test_retry_policy_rejects_zero_attempts():
+    with pytest.raises(ValueError):
+        RetryPolicy(max_attempts=0)
 
 
 def test_explicit_idempotency_key_wins():
@@ -177,7 +236,7 @@ def test_link_header_pagination_and_max_items():
     assert list(conn.paginate("/items", paginator=LinkHeaderPagination(), max_items=3)) == [10, 11, 20]
 
 
-def test_page_number_and_offset_stop_on_short_page():
+def test_page_number_and_offset_walk_to_the_empty_page():
     data = list(range(5))
 
     def handler(req):
@@ -191,6 +250,38 @@ def test_page_number_and_offset_stop_on_short_page():
     conn, _ = make(handler)
     assert list(conn.paginate("/a", paginator=PageNumberPagination(page_size=2))) == data
     assert list(conn.paginate("/a", paginator=OffsetPagination(limit=2))) == data
+    assert list(conn.paginate("/a", paginator=PageNumberPagination(page_size=2, stop_on_short_page=True))) == data
+
+
+def test_server_capped_page_size_does_not_truncate():
+    data = list(range(230))
+
+    def handler(req):
+        p = req.url.params
+        if "page" in p:
+            size, page = min(int(p["per_page"]), 50), int(p["page"])
+            return httpx.Response(200, json=data[(page - 1) * size : page * size])
+        off, lim = int(p["offset"]), min(int(p["limit"]), 50)
+        return httpx.Response(200, json=data[off : off + lim])
+
+    conn, _ = make(handler)
+    assert list(conn.paginate("/a", paginator=PageNumberPagination(page_size=100))) == data
+    assert list(conn.paginate("/a", paginator=OffsetPagination(limit=100))) == data
+
+
+def test_repeated_cursor_raises_instead_of_looping():
+    conn, _ = make(lambda req: httpx.Response(200, json={"data": [1], "next_cursor": "same"}))
+    with pytest.raises(ConnectorError, match="loop"):
+        list(conn.paginate("/items", paginator=CursorPagination()))
+
+
+def test_next_link_to_another_host_is_refused():
+    def handler(req):
+        return httpx.Response(200, json=[1], headers={"Link": '<https://evil.test/steal>; rel="next"'})
+
+    conn, _ = make(handler)
+    with pytest.raises(ConnectorError, match="another host"):
+        list(conn.paginate("/items", paginator=LinkHeaderPagination()))
 
 
 def test_rate_limit_header_formats():
@@ -314,3 +405,11 @@ def test_replay_is_not_throttled(tmp_path):
     rep.get_json("/a")
     rep.get_json("/b")
     assert sleeps == []
+
+
+def test_recorded_bodies_scrub_sensitive_keys():
+    from hf_model_scout.connectors.fixtures import scrub_body
+
+    out = json.loads(scrub_body('{"access_token": "abc", "items": [{"email": "j@x.io", "id": 1}]}'))
+    assert out == {"access_token": "REDACTED", "items": [{"email": "REDACTED", "id": 1}]}
+    assert scrub_body("not json") == "not json"

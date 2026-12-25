@@ -59,6 +59,8 @@ def subset(cases: list[EvalCase], n: int | None) -> list[EvalCase]:
     Real-model runs on a subscription stay small. An even spread keeps every
     kind of case in the sample, which the first ``n`` cases would not do.
     """
+    if n is not None and n < 0:
+        raise ValueError(f"subset size must be positive, got {n}")
     if not n or n >= len(cases):
         return list(cases)
     step = len(cases) / n

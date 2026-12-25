@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
-from .pii import redact
+from .pii import redact, redact_obj
 
 _trace_id: contextvars.ContextVar[str | None] = contextvars.ContextVar("trace_id", default=None)
 _span_id: contextvars.ContextVar[str | None] = contextvars.ContextVar("span_id", default=None)
@@ -44,8 +44,9 @@ class JsonFormatter(logging.Formatter):
         self.redact_pii = redact_pii
 
     def _clean(self, value: Any) -> Any:
-        if self.redact_pii and isinstance(value, str):
-            return redact(value)
+        """Redact strings, including those nested in dicts/lists passed via ``extra=``."""
+        if self.redact_pii and isinstance(value, (str, dict, list, tuple)):
+            return redact_obj(value)
         return value
 
     def format(self, record: logging.LogRecord) -> str:
@@ -141,6 +142,14 @@ def _otel_tracer():
     return trace.get_tracer("hf_model_scout")
 
 
+def _safe_extra(attributes: dict[str, Any]) -> dict[str, Any]:
+    """Rename span attributes that clash with LogRecord fields (``module``, ``args``...).
+
+    ``logging`` raises KeyError when ``extra`` overwrites a LogRecord attribute.
+    """
+    return {(f"attr_{k}" if k in _STD_ATTRS else k): v for k, v in attributes.items()}
+
+
 @contextmanager
 def span(name: str, **attributes: Any) -> Iterator[SpanRecord]:
     parent = _span_id.get()
@@ -179,7 +188,7 @@ def span(name: str, **attributes: Any) -> Iterator[SpanRecord]:
                 "duration_ms": record.duration_ms,
                 "status": record.status,
                 "parent_id": parent,
-                **record.attributes,
+                **_safe_extra(record.attributes),
             },
         )
         _span_id.reset(s_token)

@@ -4,7 +4,7 @@ Regex + checksum detectors, no ML, no network. That makes it fast,
 deterministic and testable, and honest about its limits: it catches
 structured identifiers (emails, phones, cards, IBANs, SSNs, IPs, API keys),
 not names or street addresses. For those, add a NER model (e.g. Presidio)
-behind the same ``find_pii`` interface; see the fde-kit docs/LEARNING.md.
+behind the same ``find_pii`` interface; see fde-kit's docs/LEARNING.md.
 
     >>> redact("Mail jane.doe@acme.io or call +1 415-555-0199")
     'Mail [EMAIL] or call [PHONE]'
@@ -28,8 +28,13 @@ class PIIMatch:
 
 
 def luhn_ok(number: str) -> bool:
+    """Card-number check: 13-19 digits, a real issuer prefix (2-6), valid Luhn checksum.
+
+    The prefix check keeps Luhn-valid IDs and millisecond timestamps (which start
+    with 1) from being redacted as cards.
+    """
     digits = [int(c) for c in number if c.isdigit()]
-    if not 13 <= len(digits) <= 19:
+    if not 13 <= len(digits) <= 19 or digits[0] not in (2, 3, 4, 5, 6):
         return False
     total = 0
     for i, d in enumerate(reversed(digits)):
@@ -59,8 +64,11 @@ _DETECTORS: list[tuple[str, re.Pattern[str], Callable[[str], bool] | None]] = [
     (
         "API_KEY",
         re.compile(
-            r"\b(?:sk-ant-[A-Za-z0-9_\-]{16,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}"
-            r"|hf_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9\-]{10,})"
+            r"\b(?:sk-ant-[A-Za-z0-9_\-]{16,}|sk-(?:proj-|svcacct-)?[A-Za-z0-9_\-]{20,}"
+            r"|(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}"
+            r"|hf_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9\-]{10,}"
+            r"|eyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,})"
+            r"|(?i:\bbearer)\s+[A-Za-z0-9._~+/\-]{16,}=*"
         ),
         None,
     ),
@@ -118,16 +126,18 @@ def find_pii(text: str, kinds: Iterable[str] | None = None) -> list[PIIMatch]:
             value = m.group(0)
             if validator is None or validator(value):
                 candidates.append(PIIMatch(kind, m.start(), m.end(), value))
-    candidates.sort(key=lambda m: (m.start, -(m.end - m.start)))
+    candidates.sort(key=lambda c: (c.start, -(c.end - c.start)))
     result: list[PIIMatch] = []
     last_end = -1
-    for m in candidates:
-        if m.start >= last_end:
-            result.append(m)
-            last_end = m.end
-        elif result and (m.end - m.start) > (result[-1].end - result[-1].start) and m.start == result[-1].start:
-            result[-1] = m
-            last_end = m.end
+    for cand in candidates:
+        if cand.start >= last_end:
+            result.append(cand)
+            last_end = cand.end
+        elif (
+            result and (cand.end - cand.start) > (result[-1].end - result[-1].start) and cand.start == result[-1].start
+        ):
+            result[-1] = cand
+            last_end = cand.end
     return result
 
 
