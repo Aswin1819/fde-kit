@@ -1,0 +1,64 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - name: Generated repo is lint-clean
+        run: |
+          fde-kit new "Lint Check" --dir lint-check
+          cd lint-check && ruff check . && ruff format --check .
+      - name: Example is lint-clean
+        working-directory: examples/hf-model-scout
+        run: ruff check . && ruff format --check .
+
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[dev]"
+      - name: fde-kit tests (includes scaffolding a repo and running its tests + eval gate)
+        run: python -m pytest -q
+      - name: Smoke the CLI
+        run: |
+          fde-kit new "CI Smoke" --dir ci-smoke
+          fde-kit doctor ci-smoke
+
+  example:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/hf-model-scout
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev]" -e ../..
+      - run: python -m pytest -q
+      - run: python evals/run_evals.py --gate
+        env:
+          FDE_FAKE_LLM: "1"
+      - run: fde-kit doctor . --strict
