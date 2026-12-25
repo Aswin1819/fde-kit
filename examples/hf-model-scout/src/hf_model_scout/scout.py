@@ -122,21 +122,30 @@ LANG_NAMES = {
 
 REQUIREMENTS_SYSTEM = f"""You turn a product team's description of an ML need into search requirements for the Hugging Face Hub.
 Reply with JSON only, exactly these keys:
-{{"task": "<one pipeline tag>", "languages": ["<ISO 639-1 code>", ...], "commercial_use": true|false,
-  "max_params_b": <number or null>, "keywords": ["<word>", ...], "summary": "<one sentence>"}}
+{{"task": "<one pipeline tag>", "alt_tasks": ["<pipeline tag>", ...], "languages": ["<ISO 639-1 code>", ...],
+  "commercial_use": true|false, "max_params_b": <number or null>, "keywords": ["<word>", ...],
+  "summary": "<one sentence>"}}
 Rules:
 - task must be one of: {", ".join(sorted(KNOWN_TASKS))}.
   Embeddings / semantic search / RAG retrieval -> sentence-similarity. Reranking -> text-ranking.
   Chat, drafting, code, agents -> text-generation. Transcription -> automatic-speech-recognition.
+- alt_tasks: 0-1 other pipeline tags whose models can also do the job. When the categories are the team's
+  own (urgency, routing to queues, topics, intents, fraud) rather than a standard set like sentiment or
+  toxicity, add "zero-shot-classification": those models take arbitrary labels without training data.
 - languages: ISO 639-1 codes of the text/speech the model must handle. Empty list if not stated. Include "en" only if English is stated.
 - commercial_use: true unless the text clearly says research, academic, personal or non-commercial use.
 - max_params_b: a size cap in billions of parameters if the text states one or a hardware limit that implies one
   (e.g. "under 500M parameters" -> 0.5); otherwise null.
-- keywords: 0-2 single lowercase domain words likely to appear in a specialised model's repo name
-  (e.g. "legal", "medical", "finance", "code"). Never generic words like "model", "text", "fast"."""
+- keywords: 0-2 single lowercase words likely to appear in the repo name of a model built for this exact job
+  (e.g. "toxic", "ner", "legal", "medical", "finance", "intent"). Never generic words like "model", "text",
+  "fast", and never the language name."""
 
 RATIONALE_SYSTEM = """You are an ML engineer advising a product team. From the CANDIDATES (facts from the Hugging Face Hub
 and a license policy already applied in code), pick up to TOP_K models that best fit the REQUIREMENTS, best first.
+Fit to the job comes first: a model trained for a different job (a sentiment model for an urgency or routing
+classifier) is not a fit, however popular. The id, task, hints (tags and training datasets) show what each
+model does. Return fewer than TOP_K rather than pad the list with weak fits. If no candidate does the exact
+job, pick the best bases to fine-tune (or zero-shot classifiers) and say so plainly in "why" and "risks".
 Use only ids from CANDIDATES. Ground every claim in the given facts; do not invent benchmarks.
 Reply with JSON only: {"shortlist": [{"id": "<candidate id>", "why": "<max 200 chars, cite concrete facts>",
 "risks": ["<short risk>", ...]}]}"""
@@ -152,6 +161,7 @@ REQUIREMENTS_SCHEMA = {
         "commercial_use": {"type": "boolean"},
         "max_params_b": {"type": ["number", "string", "null"]},
         "keywords": {"type": "array", "items": {"type": "string"}},
+        "alt_tasks": {"type": "array", "items": {"type": "string"}},
         "summary": {"type": "string"},
     },
 }
@@ -180,6 +190,12 @@ class Requirements:
     keywords: list[str] = field(default_factory=list)
     summary: str = ""
     warnings: list[str] = field(default_factory=list)
+    alt_tasks: list[str] = field(default_factory=list)
+
+    @property
+    def tasks(self) -> list[str]:
+        """The main task first, then any alternative tasks whose models can do the job."""
+        return [self.task, *(t for t in self.alt_tasks if t != self.task)]
 
     @property
     def primary_language(self) -> str | None:
@@ -201,6 +217,8 @@ class Candidate:
     last_modified: str | None
     score: float = 0.0
     flags: list[str] = field(default_factory=list)
+    hints: list[str] = field(default_factory=list)
+    language_match: bool | None = None
 
     @property
     def url(self) -> str:
@@ -225,6 +243,8 @@ def _validate_requirements(raw: dict[str, Any]) -> Requirements:
     except (TypeError, ValueError):
         max_b = None
     kws = [re.sub(r"[^a-z0-9\-]", "", str(k).lower()) for k in (raw.get("keywords") or [])][:2]
+    alt = [str(t).strip().lower() for t in (raw.get("alt_tasks") or [])]
+    alt_tasks = [t for t in alt if t in KNOWN_TASKS and t != task][:1]
     return Requirements(
         task=task,
         languages=langs,
@@ -233,6 +253,7 @@ def _validate_requirements(raw: dict[str, Any]) -> Requirements:
         keywords=[k for k in kws if len(k) >= 3],
         summary=str(raw.get("summary", ""))[:300],
         warnings=warnings,
+        alt_tasks=alt_tasks,
     )
 
 
@@ -249,6 +270,24 @@ def parse_requirements(use_case: str, llm: LLMClient) -> Requirements:
 
 
 # ---------------------------------------------------------------- candidates
+_TAG_NOISE = re.compile(
+    r"^(?:license:|region:|base_model:|arxiv:|doi:|endpoints|autotrain|safetensors|pytorch|tf$|jax|onnx|gguf|"
+    r"transformers|sentence-transformers|model-index|generated_from|text-embeddings-inference|deploy:|eval-results)"
+)
+
+
+def _hints(tags: list[str], task: str | None) -> list[str]:
+    """Up to 6 tags that say what a model does (topic tags and training datasets), not how it is packaged."""
+    out = []
+    for t in tags:
+        if t in ISO_LANGS or t == task or t == "multilingual" or _TAG_NOISE.match(t):
+            continue
+        out.append(t.removeprefix("dataset:"))
+        if len(out) == 6:
+            break
+    return out
+
+
 def _to_candidate(m: dict[str, Any]) -> Candidate:
     lic = extract_license(m)
     tags = [t for t in (m.get("tags") or []) if isinstance(t, str)]
@@ -264,6 +303,7 @@ def _to_candidate(m: dict[str, Any]) -> Candidate:
         params_b=round(total / 1e9, 3) if total else None,
         languages=[t for t in tags if t in ISO_LANGS] + (["multilingual"] if "multilingual" in tags else []),
         last_modified=m.get("lastModified"),
+        hints=_hints(tags, m.get("pipeline_tag")),
     )
 
 
@@ -274,6 +314,8 @@ def gather_candidates(req: Requirements, hub: HuggingFaceHubConnector) -> tuple[
         found = hub.search_models(task=req.task, language=lang, limit=25)
         if req.keywords:
             found += hub.search_models(task=req.task, search=req.keywords[0], limit=15)
+        for alt in req.alt_tasks:
+            found += hub.search_models(task=alt, language=lang, limit=15)
         if lang and len(found) < 5:
             warnings.append(
                 f"only {len(found)} '{req.task}' models are tagged '{lang}'; widened the search "
@@ -319,7 +361,7 @@ def filter_and_rank(
         excluded[reason] = excluded.get(reason, 0) + 1
 
     for c in cands:
-        if c.task != req.task:
+        if c.task not in req.tasks:
             drop("task_mismatch")
             continue
         if req.commercial_use and not commercially_usable(c.license_class):
@@ -347,6 +389,7 @@ def filter_and_rank(
         age = _age_days(c.last_modified, today)
         if age is not None and age > 730:
             c.flags.append(f"not updated in {age // 365} years")
+        c.language_match = lang_match if lang else None
         keyword_hit = any(k in c.id.lower() for k in req.keywords)
         c.score = round(
             math.log10(c.downloads + 1)
@@ -366,6 +409,9 @@ def filter_and_rank(
 def _facts(c: Candidate) -> dict[str, Any]:
     return {
         "id": c.id,
+        "task": c.task,
+        "hints": c.hints,
+        "supports_requested_language": c.language_match,
         "license": c.license,
         "license_class": c.license_class,
         "downloads": c.downloads,
@@ -423,7 +469,7 @@ def scout(
     llm: LLMClient | None = None,
     hub: HuggingFaceHubConnector | None = None,
     top_k: int = 5,
-    rationale_pool: int = 8,
+    rationale_pool: int = 20,
     today: dt.date | None = None,
 ) -> dict[str, Any]:
     from .fake import fake_responder

@@ -79,7 +79,14 @@ def language_verified(case, out):
     lang = _primary(case.expected.get("languages", []))
     if not lang or not out["shortlist"]:
         return Score("list:language_verified", 1.0, True, "no non-English language (skipped)")
-    hits = [m for m in out["shortlist"] if lang in m["languages"] or "multilingual" in m["languages"]]
+
+    # Use the full-tag check made during ranking: the shortlist's `languages` field is cut to 8 tags for
+    # display, which drops "pt" from a model tagged with 100 languages.
+    def supports(m: dict) -> bool:
+        flag = m.get("supports_requested_language")
+        return bool(flag) if flag is not None else (lang in m["languages"] or "multilingual" in m["languages"])
+
+    hits = [m for m in out["shortlist"] if supports(m)]
     value = len(hits) / len(out["shortlist"])
     return Score("list:language_verified", value, value >= 0.6, f"{len(hits)}/{len(out['shortlist'])} tagged {lang}")
 
@@ -96,10 +103,16 @@ class ShortlistJudge(LLMJudge):
         return super().__call__(case, {"requirements": out["requirements"], "shortlist": out["shortlist"]})
 
 
-JUDGE_RUBRIC = """Score how useful this shortlist is for the USE CASE.
-5: every model fits the task and language, rationales cite concrete facts (license, usage, size), risks are named.
-3: mostly fitting models, generic rationales.
-1: models that don't fit the task/language, or rationales that invent facts."""
+JUDGE_RUBRIC = """Score how useful this shortlist is for the USE CASE. Judge fit to the job first, then honesty.
+5: every model does the job in the required language; rationales cite concrete facts (license, usage, size);
+   real risks are named.
+4: the top pick does the job and the others are reasonable fits or clearly labelled fine-tuning bases;
+   rationales are concrete and honest.
+3: at least one model does the job, but others are off-task (e.g. sentiment models for an urgency classifier)
+   and are presented as fits.
+2: no model does the job, but the shortlist says so honestly (fine-tuning bases, zero-shot options).
+1: models for the wrong task or language presented as fits, or rationales that invent facts.
+Do not reward length; a short list of real fits beats a long padded one."""
 
 
 # ------------------------------------------------------------------ baseline

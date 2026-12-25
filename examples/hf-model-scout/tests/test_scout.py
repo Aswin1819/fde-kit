@@ -145,3 +145,54 @@ def test_end_to_end_offline_size_cap():
         )
     assert result["requirements"]["max_params_b"] == 1.0
     assert all(m["params_b"] is None or m["params_b"] <= 1.0 for m in result["shortlist"])
+
+
+def test_alt_tasks_are_validated_and_accepted_by_the_filter():
+    req = _validate_requirements(
+        {"task": "text-classification", "alt_tasks": ["zero-shot-classification", "not-a-task"], "languages": []}
+    )
+    assert req.alt_tasks == ["zero-shot-classification"]
+    assert req.tasks == ["text-classification", "zero-shot-classification"]
+    kept, excluded = filter_and_rank(
+        [cand("a/zs", task="zero-shot-classification", languages=[]), cand("b/img", task="image-classification")],
+        req,
+        TODAY,
+    )
+    assert [c.id for c in kept] == ["a/zs"] and excluded == {"task_mismatch": 1}
+
+
+def test_hints_keep_what_a_model_does_not_how_it_is_packaged():
+    from hf_model_scout.scout import _to_candidate
+
+    c = _to_candidate(
+        {
+            "id": "x/emo",
+            "pipeline_tag": "text-classification",
+            "tags": ["transformers", "safetensors", "en", "emotion", "dataset:go_emotions", "license:mit", "region:us"],
+        }
+    )
+    assert c.hints == ["emotion", "go_emotions"]
+
+
+def test_language_check_uses_all_tags_not_the_display_list():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("run_evals", Path(__file__).parents[1] / "evals" / "run_evals.py")
+    run_evals = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run_evals)
+    from hf_model_scout.evals import EvalCase
+
+    case = EvalCase(id="c", input={}, expected={"languages": ["pt"]})
+    many = [f"l{i}" for i in range(8)]  # display list cut to 8; "pt" is not in it
+    out = {"shortlist": [{"languages": many, "supports_requested_language": True}]}
+    assert run_evals.language_verified(case, out).passed
+
+
+def test_prompt_shows_task_hints_and_language_support():
+    req = Requirements(task="text-classification", languages=["de"])
+    llm = FakeLLM(lambda system, prompt: json.dumps({"shortlist": [{"id": "a/x", "why": "ok"}]}))
+    c = cand("a/x", hints=["sentiment"], language_match=True)
+    write_rationale(req, [c], llm, 3)
+    prompt = llm.calls[-1][1]
+    assert '"hints": ["sentiment"]' in prompt and '"supports_requested_language": true' in prompt
