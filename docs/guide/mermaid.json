@@ -1,0 +1,26 @@
+{
+  "theme": "neutral",
+  "themeVariables": {
+    "fontFamily": "Segoe UI, Arial, sans-serif",
+    "fontSize": "16px"
+  },
+  "flowchart": {
+    "htmlLabels": false,
+    "curve": "basis",
+    "nodeSpacing": 30,
+    "rankSpacing": 40,
+    "padding": 10,
+    "wrappingWidth": 330
+  },
+  "sequence": {
+    "mirrorActors": false,
+    "actorMargin": 30,
+    "width": 130,
+    "boxMargin": 8,
+    "messageFontSize": 15,
+    "noteFontSize": 14,
+    "actorFontSize": 15,
+    "wrap": false,
+    "noteMargin": 8
+  }
+}

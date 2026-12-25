@@ -1,0 +1,20 @@
+flowchart TB
+  subgraph KIT["fde-kit: install once"]
+    direction LR
+    TPL[("template tree<br/>templates/customer/")] --> NEW["fde-kit new &lt;customer&gt;<br/>copy + replace tokens"]
+    DOC["fde-kit doctor<br/>10 checks"]
+  end
+  NEW -- "creates" --> REPO
+  DOC -. "checks" .-> REPO
+  subgraph REPO["Generated repo: one per target startup"]
+    direction TB
+    EV["evals/<br/>dataset · scorers · judge · report · gate"] --> WF["workflow.py<br/>the customer logic you write"]
+    WF --> CONN["connectors/<br/>auth · retries · rate limits<br/>pagination · idempotency · fixtures"]
+    WF --> LLM["llm.py + pii.py<br/>Claude Code · API · fake"]
+    CONN --> OBS["observability.py<br/>JSON logs · trace spans"]
+    LLM --> OBS
+    DOCS["docs/<br/>brief · memo · runbook · Loom · outreach"]
+  end
+  CONN <--> API[("Customer's public API")]
+  LLM <--> CLAUDE[("Claude")]
+  REPO --> CI["GitHub Actions<br/>tests + eval gate"]

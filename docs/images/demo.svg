@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1064" height="634" viewBox="0 0 1064 634"
+     role="img" aria-label="Terminal: fde-kit new scaffolds a repo, fde-kit doctor checks it">
+<rect width="1064" height="634" rx="10" fill="#0f172a"/>
+<rect width="1064" height="34" rx="10" fill="#1e293b"/>
+<rect y="24" width="1064" height="10" fill="#1e293b"/>
+<circle cx="20" cy="17" r="6" fill="#f87171"/><circle cx="40" cy="17" r="6" fill="#facc15"/>
+<circle cx="60" cy="17" r="6" fill="#4ade80"/>
+<text x="532.0" y="22" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="13"
+      text-anchor="middle">fde-kit</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e2e8f0">
+<text x="20" y="69" xml:space="preserve"><tspan fill="#60a5fa">$</tspan> <tspan font-weight="bold">fde-kit new &quot;Acme AI&quot;</tspan></text>
+<text x="20" y="89" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">created</tspan> 45 files for Acme AI in acme-ai-fde</text>
+<text x="20" y="109" xml:space="preserve">  package acme_ai_fde, connector AcmeAIConnector</text>
+<text x="20" y="129" xml:space="preserve"></text>
+<text x="20" y="149" xml:space="preserve"><tspan font-weight="bold">next steps</tspan></text>
+<text x="20" y="169" xml:space="preserve">  cd acme-ai-fde</text>
+<text x="20" y="189" xml:space="preserve">  pytest                                                  <tspan fill="#94a3b8"># offline tests, recorded fixtures</tspan></text>
+<text x="20" y="209" xml:space="preserve">  $env:FDE_FAKE_LLM=1; python evals/run_evals.py --gate   <tspan fill="#94a3b8"># offline eval + quality gate</tspan></text>
+<text x="20" y="229" xml:space="preserve">  fde-kit doctor                                          <tspan fill="#94a3b8"># what is still missing</tspan></text>
+<text x="20" y="249" xml:space="preserve"></text>
+<text x="20" y="269" xml:space="preserve">Then fill docs/CUSTOMER_BRIEF.md before writing connector code.</text>
+<text x="20" y="289" xml:space="preserve"></text>
+<text x="20" y="309" xml:space="preserve"><tspan fill="#60a5fa">$</tspan> <tspan font-weight="bold">fde-kit doctor acme-ai-fde</tspan></text>
+<text x="20" y="329" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">[ ok ]</tspan> manifest    fde.toml found (customer: Acme AI).</text>
+<text x="20" y="349" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">[ ok ]</tspan> files       All required files present.</text>
+<text x="20" y="369" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">[ ok ]</tspan> connectors  Connectors: customer.AcmeAIConnector.</text>
+<text x="20" y="389" xml:space="preserve"><tspan fill="#facc15" font-weight="bold">[warn]</tspan> fixtures    No recorded fixtures under tests/fixtures/.</text>
+<text x="20" y="409" xml:space="preserve">                   fix: Record real responses once: `FDE_FIXTURES=record pytest -m live`.</text>
+<text x="20" y="429" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">[ ok ]</tspan> evals       smoke.jsonl: 10 cases.</text>
+<text x="20" y="449" xml:space="preserve"><tspan fill="#facc15" font-weight="bold">[warn]</tspan> evals       No eval report in evals/reports/ yet.</text>
+<text x="20" y="469" xml:space="preserve">                   fix: Run `FDE_FAKE_LLM=1 python evals/run_evals.py` (offline), then commit the report your memo quotes.</text>
+<text x="20" y="489" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">[ ok ]</tspan> ci          CI runs tests and the eval quality gate.</text>
+<text x="20" y="509" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">[ ok ]</tspan> memo        Deployment memo has all required sections.</text>
+<text x="20" y="529" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">[ ok ]</tspan> outreach    Outreach message is 73 words.</text>
+<text x="20" y="549" xml:space="preserve"><tspan fill="#facc15" font-weight="bold">[warn]</tspan> docs        6 docs still have TODO(fde) markers to fill.</text>
+<text x="20" y="569" xml:space="preserve"><tspan fill="#4ade80" font-weight="bold">[ ok ]</tspan> secrets     No secrets found in tracked-looking files.</text>
+<text x="20" y="589" xml:space="preserve"></text>
+<text x="20" y="609" xml:space="preserve"><tspan font-weight="bold">0 error(s), 8 warning(s).</tspan></text>
+</g>
+</svg>

@@ -1,0 +1,7 @@
+flowchart TD
+  A["fde-kit new &quot;Acme AI&quot;"] --> B["Derive names<br/>slug acme-ai · package acme_ai_fde<br/>class AcmeAI · env prefix ACME_AI"]
+  B --> C{"Package name valid, and<br/>folder empty or --force?"}
+  C -- no --> X["ScaffoldError, exit code 2"]
+  C -- yes --> D["Copy templates/customer/<br/>rename paths: dot-github → .github,<br/>__PACKAGE__ → acme_ai_fde"]
+  D --> E["In every text file, replace the 7 tokens<br/>__CUSTOMER__ __SLUG__ __PACKAGE__ __CLASS__<br/>__ENV_PREFIX__ __DATE__ __KIT_VERSION__"]
+  E --> F["43 files written · optional git init<br/>print next steps: pytest, run_evals.py, doctor"]

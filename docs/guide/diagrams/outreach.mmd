@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph PREP["1. Prepare (2-3 hours)"]
+    direction TB
+    A["Shortlist 5-10 seed / Series A<br/>AI startups"] --> B["Score each: public API, FDE role,<br/>integration-heavy, known job,<br/>a named person"]
+    B --> C["Pick the top one"]
+    C --> D["fde-kit new &lt;Startup&gt;<br/>fill CUSTOMER_BRIEF.md<br/>and the metrics first"]
+  end
+  subgraph BUILD["2. Build (3 days)"]
+    direction TB
+    E["Day 1: connector<br/>+ friction hunt"] --> F["Day 2: workflow with Claude<br/>+ eval + naive baseline"]
+    F --> G["Day 3: memo, Loom,<br/>outreach"]
+    G --> H{"doctor --strict clean<br/>and claims honest?"}
+    H -- no --> G
+  end
+  subgraph SEND["3. Send and follow up"]
+    direction TB
+    I["You send it to one<br/>named person"] --> J{"Reply in 4-5<br/>working days?"}
+    J -- yes --> K["15-minute call:<br/>their pain + week-1 plan"]
+    J -- no --> L["One follow-up with<br/>something new"]
+    K --> M["Stop, log it,<br/>next target"]
+    L --> M
+  end
+  PREP --> BUILD
+  BUILD -- "yes" --> SEND

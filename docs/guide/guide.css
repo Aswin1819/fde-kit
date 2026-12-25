@@ -1,0 +1,61 @@
+@page {
+  size: A4;
+  margin: 18mm 17mm 20mm 17mm;
+  @bottom-center { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #777; }
+  @bottom-right { content: "fde-kit learning guide"; font: 8pt "Segoe UI", Arial, sans-serif; color: #aaa; }
+}
+@page :first { margin: 0; @bottom-center { content: none; } @bottom-right { content: none; } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55;
+       color: #1d1d1f; margin: 0; }
+
+/* Cover */
+.cover { height: 297mm; padding: 55mm 22mm 0 22mm; background: #1f3a5f; color: #fff; break-after: page; }
+.cover-kicker { text-transform: uppercase; letter-spacing: 0.18em; font-size: 10pt; color: #9fc0e8; }
+.cover h1 { font-size: 54pt; margin: 6mm 0 4mm; font-weight: 700; letter-spacing: -0.02em; }
+.cover-sub { font-size: 15pt; line-height: 1.45; color: #e3ecf7; margin: 0 0 14mm; }
+.cover-list { font-size: 11.5pt; line-height: 1.9; color: #d0deef; padding-left: 5mm; }
+.cover-meta { position: absolute; bottom: 25mm; font-size: 10pt; color: #9fc0e8; }
+
+/* Table of contents */
+.toc { break-after: page; }
+.toc-title { font-size: 22pt; margin: 0 0 6mm; color: #1f3a5f; }
+.toc-list { list-style: none; padding: 0; margin: 0; }
+.toc-list li a { display: flex; align-items: baseline; color: inherit; text-decoration: none; }
+.toc-l2 { font-weight: 600; margin-top: 1.8mm; font-size: 10.5pt; }
+.toc-l3 { padding-left: 7mm; font-size: 9.3pt; color: #444; margin-top: 0; line-height: 1.45; }
+.toc-dots { flex: 1; border-bottom: 1px dotted #bbb; margin: 0 2mm; transform: translateY(-3px); }
+.toc-page { min-width: 8mm; text-align: right; font-variant-numeric: tabular-nums; }
+.marker { color: #fff; font-size: 1pt; }
+
+/* Body */
+h2 { break-before: page; font-size: 19pt; color: #1f3a5f; margin: 0 0 4mm; padding-bottom: 2mm;
+     border-bottom: 2px solid #d6e2f0; }
+h3 { font-size: 13pt; color: #1f3a5f; margin: 6mm 0 2mm; break-after: avoid; }
+p { margin: 0 0 3mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+strong { color: #111; }
+a { color: #1f5fa8; text-decoration: none; }
+
+code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; font-size: 9pt; background: #f1f4f8;
+       padding: 0.2mm 1mm; border-radius: 2px; }
+pre { background: #f6f8fb; border: 1px solid #e2e8f0; border-left: 3px solid #1f3a5f; padding: 3mm 4mm;
+      border-radius: 3px; white-space: pre-wrap; word-break: break-word; break-inside: avoid; margin: 0 0 4mm; }
+pre code { background: none; padding: 0; font-size: 8.6pt; line-height: 1.45; }
+
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 4.5mm; font-size: 9.2pt; break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: #eaf0f7; color: #1f3a5f; text-align: left; font-weight: 600; }
+th, td { border: 1px solid #d5dde8; padding: 1.4mm 2.2mm; vertical-align: top; }
+td code, th code { font-size: 8.3pt; word-break: break-word; }
+
+figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 205mm; }
+figcaption { font-size: 9pt; color: #555; margin-top: 2mm; font-style: italic; }
+
+/* Give the tall sequence diagram a page of its own. */
+h3#how-one-request-flows { break-before: page; margin-top: 0; }

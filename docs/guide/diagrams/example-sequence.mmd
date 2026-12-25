@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor U as Product team
+  participant S as scout.py
+  participant C as Claude
+  participant H as Hub connector
+  participant API as Hub API
+  U->>S: use case in plain English
+  S->>C: use case, PII redacted
+  C-->>S: requirements as JSON
+  Note over S,C: check task, language codes, size cap
+  S->>H: search_models(task, language)
+  H->>API: GET /api/models with filter=de
+  API-->>H: 25 models, Link + RateLimit headers
+  opt keyword, or fewer than 5 results
+    H->>API: one more search
+  end
+  opt license tag is "other" (max 4)
+    H->>API: GET /api/models/{id}
+  end
+  H-->>S: candidates
+  Note over S,C: filter + rank in code
+  S->>C: top 8 candidates, facts only
+  C-->>S: shortlist with reasons and risks
+  Note over S,C: drop ids not in the candidate list
+  S-->>U: 5 models, links, risks

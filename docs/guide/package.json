@@ -1,0 +1,8 @@
+{
+  "name": "fde-kit-guide-build",
+  "private": true,
+  "description": "Build tooling for the fde-kit learning guide PDF (diagrams only).",
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^11.4.0"
+  }
+}
