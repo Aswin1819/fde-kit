@@ -1,0 +1,19 @@
+flowchart TD
+  N["customer name"] --> Q{"quotes, backslash,<br/>$ or control chars?"}
+  Q -- yes --> X1["error, exit 2"]
+  Q -- no --> F["fold accents: Café → Cafe,<br/>Straße → Strasse"]
+  F --> W{"any Latin letters<br/>or digits?"}
+  W -- no --> X2["error: no Latin letters<br/>exit 2"]
+  W -- yes --> C["slug: whole words,<br/>max 40 chars"]
+  C --> K{"package valid and<br/>not a keyword?"}
+  K -- no --> X3["error with a --package hint"]
+  K -- yes --> D{"folder empty<br/>or --force?"}
+  D -- no --> X4["error, nothing touched"]
+  D -- yes --> OK["repo written<br/>(too deep on Windows: path-limit hint)"]
+  classDef cmd fill:{{component.diagram.highlight-bg}},stroke:{{component.diagram.highlight-border}},stroke-width:1.5px,color:{{semantic.color.text}}
+  classDef bad fill:{{semantic.color.error-soft}},stroke:{{semantic.color.error}},color:{{semantic.color.text}}
+  classDef good fill:{{semantic.color.success-soft}},stroke:{{semantic.color.success}},color:{{semantic.color.text}}
+  classDef warn fill:{{semantic.color.warning-soft}},stroke:{{semantic.color.warning}},color:{{semantic.color.text}}
+  class N cmd
+  class X1,X2,X3,X4 bad
+  class OK good

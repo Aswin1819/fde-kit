@@ -1,0 +1,18 @@
+flowchart LR
+  A["last day"] --> B["pre-commit run --all-files<br/>ruff, hygiene, private keys"]
+  B --> C["fde-kit doctor --strict"]
+  C --> D{"findings?"}
+  D -- "secret in a file" --> S["remove + rotate the key<br/>(reported once)"]
+  D -- "email in a fixture" --> E["replace with ana@example.com"]
+  D -- "TODO(fde) in docs" --> T["fill the brief, memo, runbook"]
+  S --> C
+  E --> C
+  T --> C
+  D -- "0 errors, 0 warnings" --> M["send the repo and the memo"]
+  classDef cmd fill:{{component.diagram.highlight-bg}},stroke:{{component.diagram.highlight-border}},stroke-width:1.5px,color:{{semantic.color.text}}
+  classDef bad fill:{{semantic.color.error-soft}},stroke:{{semantic.color.error}},color:{{semantic.color.text}}
+  classDef good fill:{{semantic.color.success-soft}},stroke:{{semantic.color.success}},color:{{semantic.color.text}}
+  classDef warn fill:{{semantic.color.warning-soft}},stroke:{{semantic.color.warning}},color:{{semantic.color.text}}
+  class A cmd
+  class S,E,T warn
+  class M good

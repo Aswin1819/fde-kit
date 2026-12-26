@@ -3,6 +3,35 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Changed (latency and quality)
+- `session(llm)` in generated repos and the example: the `claude_code` backend keeps one
+  `claude -p --input-format stream-json` process for the calls of one request, saving the 4-5 s CLI
+  start-up on every call after the first. Restarts after `FDE_CC_SESSION_TURNS` (6) turns. Other backends
+  are unchanged. Model Scout uses one session per request.
+- `claude_code` defaults to `sonnet` (was `opus`); judges default to Opus on both backends
+  (`CLAUDE_CODE_JUDGE_MODEL=opus`, `DEFAULT_JUDGE_MODEL=claude-opus-5-6`) so a judge never grades its own model.
+- Model Scout's rationale asks for one sentence (max 140 chars) and up to 3 short risks.
+- Result on the 12 real cases: p50 19.2 s -> 13.4 s, p95 23.6 s -> 14.8 s, usefulness 0.75 -> 0.79 and
+  pass rate 83.3% -> 91.7% under the same Opus judge. See `docs/scenarios.md` (scenario 4) and D11-D13.
+
+### Added (real-world scenarios)
+- `docs/scenarios.md` (7 scenarios run end to end) and `docs/edge-cases.md` (57 cases, 19 fixed with tests).
+- Generated repos ship `.pre-commit-config.yaml` (hygiene hooks, private-key check, ruff).
+- `UnexpectedResponseError` for a 2xx answer that is not JSON (an SSO login page, a proxy error).
+- `fde-kit doctor` warns about email addresses left in recorded fixtures.
+- Kit CI runs one macOS job.
+
+### Fixed (real-world scenarios)
+- Accented customer names fold to plain letters (`cafe-ole-gmbh`, not `caf-ol-gmbh`); slugs are capped at
+  40 characters so long names stay under Windows' 260-character path limit; a too-deep `--dir` gets a hint.
+- A 403 with an exhausted rate-limit window (GitHub) waits and retries like a 429 instead of raising `AuthError`.
+- A fresh scaffold passes its own `ruff check` / `ruff format` for any name length.
+- The example workflow shortens over-long summaries at a word boundary and skips empty records.
+- `doctor` reports an `sk-ant-` key once (it also matched the OpenAI pattern).
+- Model Scout: refuses an empty use case before any call; enforces a size cap with sizes read from model
+  names when metadata is missing; no longer cuts unknown language codes to another language (Klingon "tlh"
+  became Tagalog "tl"); prints one-line errors with exit 3 instead of a traceback; validates `--top`.
+
 ### Added
 - CLI: coloured output (honours `NO_COLOR` / `FORCE_COLOR`), `error:` + `hint:` messages with a next step,
   `--help` examples on every command, documented exit codes (0 / 1 / 2 / 130), `python -m fde_kit`.

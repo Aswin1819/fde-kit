@@ -32,7 +32,7 @@ No Hugging Face account needed (`HF_TOKEN` optional).
 
 | `LLM_PROVIDER` | What it uses | When |
 |---|---|---|
-| `claude_code` | your own Claude Code login (your Claude subscription), via `claude -p`; model `opus`, judge `sonnet` | **local testing by the developer only** |
+| `claude_code` | your own Claude Code login (your Claude subscription), via `claude -p`; model `sonnet`, judge `opus` | **local testing by the developer only** |
 | `anthropic` | the Claude API (`claude-sonnet-5-6`) with `ANTHROPIC_API_KEY`, or after `ant auth login` (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) | CI with a secret, and any deployed use |
 | `fake` | a deterministic offline stand-in | tests, offline evals |
 

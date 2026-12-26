@@ -117,3 +117,67 @@ Chosen: the third. The threshold stays at 0.75 (a 4 on the 1-5 scale). The rubri
 the levels it already scored on; the old-rubric re-score (judge 0.71, 8 of 12 cases) is reported next to
 the new one (0.81, 11 of 12) so nobody has to trust the grader change. Gold labels changed only where they
 contradicted the written requirements rule (no language stated -> empty list).
+
+## D11. Cutting real-Claude latency: one CLI process per request
+
+A profile showed 9 of 18 seconds per request went to starting the `claude` CLI twice (about 4.5 s each,
+whatever the flags). Options, scored 1-5:
+
+| Option | Latency saved | Quality risk (5 = none) | Complexity (5 = least) | Works on the subscription | Total |
+|---|---|---|---|---|---|
+| **One long-lived `claude -p --input-format stream-json` process per request (`session()`)** | 4 | 5 | 3 | 5 | **17** |
+| Start the second process early, while the first call runs | 1 (the CLI waits for input, then starts) | 5 | 2 | 5 | 13, measured: no gain |
+| `--bare` mode | 3 | 5 | 5 | 1 (needs an API key) | 14, unusable |
+| Merge the two calls into one | 4 | 1 (the search needs the parsed requirements first) | 3 | 5 | 13 |
+
+Chosen: the session. It keeps the conversation inside the process, so a session is for one unit of work,
+not a whole batch; it restarts after 6 turns (`FDE_CC_SESSION_TURNS`). Every turn still counts against the
+call budget and is PII-redacted. Other backends ignore it: they have no start-up cost.
+
+## D12. Sonnet for claude_code, Opus as the judge
+
+Same 12 cases, scored by the same Opus judge so the comparison is fair:
+
+| Worker model | Usefulness (Opus judge) | Cases at 4/5 or better | p50 |
+|---|---|---|---|
+| Opus (step 8 outputs) | 0.75 | 10 of 12 | 19.2 s (before the session) |
+| **Sonnet, shorter rationale, session** | **0.77 and 0.79 (two runs)** | **11 of 12 (both)** | **12.6 s and 13.4 s** |
+
+Chosen: Sonnet. Quality held and it is faster; it also matches the API default (`claude-sonnet-5-6`).
+The judge moved from Sonnet to Opus on both backends (`CLAUDE_CODE_JUDGE_MODEL`, `DEFAULT_JUDGE_MODEL`),
+because a model grading its own model's output scored it higher (0.85 with a Sonnet judge vs 0.77 with an
+Opus judge, same outputs). Reports now carry the stricter number.
+
+## D13. Shorter rationales without changing the judge
+
+The rationale was the largest single cost (about 700 output tokens). It now asks for one sentence of at
+most 140 characters and up to 3 risks of at most 70 characters, because the reader sees each model's
+license, size and downloads next to the text. The judge rubric did not change: it still rewards concrete
+facts and named risks, so a shorter answer had to earn the same score.
+
+## D14. Models with no size information under a size cap
+
+A real run with a 1-million-parameter cap returned 1.8B and 7B GGUF models: the Hub had no size metadata
+for them. Options:
+
+| Option | Honest | Keeps useful models | Total |
+|---|---|---|---|
+| Drop every model with no metadata when a cap is set | 4 | 1 (hides many classic models with no safetensors file) | 5 |
+| **Read the size from the model name when metadata is missing ("1.8B", "300M"); keep the rest with a "size unknown" flag** | 5 | 4 | **9** |
+| Keep everything with a flag (old behaviour) | 2 | 5 | 7 |
+
+Chosen: the second. A size read from the name is flagged as such. Language codes the Hub does not know
+are no longer cut to two letters ("tlh", Klingon, used to become "tl", Tagalog); they produce a warning.
+
+## D15. Edge-case defaults that needed a human decision
+
+| Question | Decision | Why |
+|---|---|---|
+| Customer names with accents | fold to plain letters (é -> e, ß -> ss) | readable folder and package names; the full name stays in the docs |
+| Very long customer names | slug cut to 40 characters at a word boundary | stays under Windows' 260-character path limit with the deepest template file |
+| Free text with emails in recorded fixtures | `doctor` warns; the recorder does not rewrite text | rewriting free text makes fixtures less realistic; a person should decide |
+| Line length in generated repos | `ruff format` owns it; E501 is off | a long customer name in a docstring must not fail the customer's first commit |
+| 403 with an exhausted rate-limit window | treated as 429 (wait, retry, then `RateLimitedError`) | GitHub and others use 403 this way; reporting `AuthError` sent people after credentials |
+| Use cases shorter than 12 letters or digits | refused before any call (exit 2) | an empty request used to spend two calls and return nonsense; counting characters keeps CJK text working |
+| The example CLI when the Hub or the LLM fails | one-line error, exit 3 | a traceback is not something to show a product team |
+| Pipe output encoding on Windows (`Café` shows as `Caf�` when piped) | not changed | it only affects piped output in some shells; a real console shows it correctly |

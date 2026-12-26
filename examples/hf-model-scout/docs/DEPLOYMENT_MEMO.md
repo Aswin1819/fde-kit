@@ -50,20 +50,21 @@ license decision made by code and the evidence linked.
 ## Metrics
 Two kinds of run. The **24-case** run (`evals/reports/latest.md`) uses the offline fake LLM and recorded Hub
 responses. The **12-case real-Claude** runs (`evals/reports/claude_code/latest.md`) use real Claude through
-the developer's Claude Code subscription (`opus` for the steps, `sonnet` as judge, 36 calls per run). Twelve
+the developer's Claude Code subscription (36 calls per run; now `sonnet` for the steps and `opus` as judge,
+earlier `opus` steps and a `sonnet` judge). Twelve
 cases is a small sample: read those numbers as a direction, not a precise score. Deployed use would run on
 the Claude API with a key.
 
-| Metric | Fake LLM, 24 cases | Real Claude, 12 cases: first run -> after fixes | Target |
+| Metric | Fake LLM, 24 cases | Real Claude, 12 cases: first run -> quality fixes -> latency fixes | Target |
 |---|---|---|---|
-| Recommended models unusable commercially: naive -> Scout | 11.4% -> **0.0%** (105 models) | 16.4% -> **0.0%** (47 models) | 0% |
-| Recommended models tagged with requested language: naive -> Scout | 27.3% -> **60.0%** (55 models) | 31.4% -> **63.3%** (30 models) | > naive |
+| Recommended models unusable commercially: naive -> Scout | 11.4% -> **0.0%** (105 models) | 16.4% -> **0.0%** (48 models) | 0% |
+| Recommended models tagged with requested language: naive -> Scout | 27.3% -> **60.0%** (55 models) | 31.4% -> **70.0%** (30 models) | > naive |
 | Invented model ids | 0 | 0 -> 0 | 0 |
 | Requirements: task exact match | 75.0% | 100% -> **100%** | >= 90% |
 | Requirements: languages / commercial / size cap | 100% / 95.8% / 100% | 91.7% / 100% / 100% -> **100% / 100% / 100%** | - |
-| Judge usefulness (0-1) | 1.0 (fake judge, means little) | 0.54 -> **0.81** (Claude judge) | >= 0.75 per case |
-| End-to-end case pass rate (all scorers) | 70.8% | 16.7% -> **91.7%** (11 of 12) | gate 50% |
-| Errors / median time per case | 0 / - | 0 / 37.5 s -> 0 / **19.2 s** | 0 |
+| Judge usefulness (0-1) | 1.0 (fake judge, means little) | 0.54 -> 0.81 (Sonnet judge); same Opus judge: 0.75 -> **0.79** | >= 0.75 per case |
+| End-to-end case pass rate (all scorers) | 70.8% | 16.7% -> 91.7%; same Opus judge: 83.3% -> **91.7%** | gate 50% |
+| Errors / median (p95) time per case | 0 / - | 0 / 37.5 s -> 19.2 s (23.6 s) -> **13.4 s (14.8 s)** | p50 < 15 s |
 
 ### Why the first real run scored 16.7%, and what changed
 I checked the gates, the prompts and the judge separately. Four causes were real:
@@ -87,9 +88,20 @@ gain, about 0.17 comes from the product fixes and about 0.10 from the clearer ru
 would be 66.7% under the old rubric and is 91.7% under the new one.
 
 Latency fell from 37.5 s to 19.2 s per case without a latency-specific change. The first run competed with
-other sessions on the same subscription and fetched more Hub responses live; treat the drop as noise, not a fix.
-The one remaining failure (uc-11, Hindi tweets) is a real one: the judge noted that a multilingual model was
-presented as supporting Hindi without a Hindi tag.
+other sessions on the same subscription and fetched more Hub responses live; treat that drop as noise, not a fix.
+
+### Then latency: 19.2 s -> 13.4 s
+A profile of one request: 7.2 s to parse the requirements, 0.05 s for the Hub, 10.3 s for the rationale.
+About 4.5 s of each call was starting the `claude` CLI, whatever the flags. Three changes:
+
+1. **One CLI process per request** (`session()`): the second call skips start-up (saves about 3 s).
+2. **Sonnet instead of Opus.** Scored by the same Opus judge, quality held: 0.75 -> 0.77-0.79, 10 -> 11 of 12.
+3. **A shorter rationale** (one sentence, up to 3 short risks): fewer output tokens, same rubric.
+
+The judge moved to Opus so it no longer grades its own model (a Sonnet judge rated the same Sonnet
+outputs 0.85). The remaining failure (uc-23, invoice fraud) is a fair 3 of 5: no Hub model is trained for it,
+and the shortlist says so. With an API key there is no CLI start-up, so a deployed request would take about
+the model time, roughly 7-8 s.
 
 ## What I'd do in week 1 as your FDE
 1. **Days 1-2, listen:** read the last 50 forum/GitHub issues tagged "API" and sit in on 3 calls with teams integrating the Hub, to rank F1-F8 by how often they bite.

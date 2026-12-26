@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  participant S as scout()
+  participant P as claude CLI process
+  participant H as Hub
+  Note over S,P: before: a new process per call, 4.5 s start-up each, Opus
+  S->>P: start (4.5 s) + parse requirements (1.6 s)
+  S->>H: search (0.05 s)
+  S->>P: start again (4.5 s) + rationale (5.8 s)
+  Note over S,P: now: one session per request, Sonnet, shorter rationale
+  S->>P: start once (4.5 s) + parse requirements (about 1 s)
+  S->>H: search (0.05 s)
+  S->>P: same process: rationale (about 6 s)
+  P-->>S: p50 19.2 s → 13.4 s, p95 23.6 s → 14.8 s

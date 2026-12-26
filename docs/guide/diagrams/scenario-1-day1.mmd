@@ -1,0 +1,12 @@
+flowchart LR
+  A["fde-kit new &quot;Northwind Freight&quot; --git<br/>0.7 s · 46 files"] --> B["venv + pip install -e .[dev]<br/>1 min 40 s"]
+  B --> C["pytest<br/>all offline tests pass"]
+  C --> D["run_evals.py --gate<br/>fake LLM · gate passed"]
+  D --> E["fde-kit doctor<br/>0 errors · 7 TODO warnings"]
+  E --> F["Fill CUSTOMER_BRIEF.md,<br/>then write connector code"]
+  classDef cmd fill:{{component.diagram.highlight-bg}},stroke:{{component.diagram.highlight-border}},stroke-width:1.5px,color:{{semantic.color.text}}
+  classDef bad fill:{{semantic.color.error-soft}},stroke:{{semantic.color.error}},color:{{semantic.color.text}}
+  classDef good fill:{{semantic.color.success-soft}},stroke:{{semantic.color.success}},color:{{semantic.color.text}}
+  classDef warn fill:{{semantic.color.warning-soft}},stroke:{{semantic.color.warning}},color:{{semantic.color.text}}
+  class A cmd
+  class F good

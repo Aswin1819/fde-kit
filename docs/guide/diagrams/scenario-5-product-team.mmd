@@ -1,0 +1,23 @@
+flowchart TD
+  I["use case text"] --> V{"at least 12 letters<br/>or digits?"}
+  V -- no --> X["refused before any call<br/>exit 2"]
+  V -- yes --> P["Claude: requirements<br/>(task, languages, size cap)"]
+  P --> L{"language code<br/>known to the Hub?"}
+  L -- no --> LW["warning, not filtered by it<br/>(no Klingon → Tagalog)"]
+  L -- yes --> SR["search + filter in code"]
+  LW --> SR
+  SR --> Z{"size known?"}
+  Z -- "metadata or name (1.8B)" --> CAP["enforce the cap"]
+  Z -- "unknown" --> FL["keep, flag 'size unknown'"]
+  CAP --> RT["Claude: rationale<br/>only ids from the list"]
+  FL --> RT
+  RT --> OUT["shortlist, or an honest<br/>'no exact fit' answer"]
+  P -. "CLI missing, login expired,<br/>Hub down" .-> E3["one-line error, exit 3"]
+  classDef cmd fill:{{component.diagram.highlight-bg}},stroke:{{component.diagram.highlight-border}},stroke-width:1.5px,color:{{semantic.color.text}}
+  classDef bad fill:{{semantic.color.error-soft}},stroke:{{semantic.color.error}},color:{{semantic.color.text}}
+  classDef good fill:{{semantic.color.success-soft}},stroke:{{semantic.color.success}},color:{{semantic.color.text}}
+  classDef warn fill:{{semantic.color.warning-soft}},stroke:{{semantic.color.warning}},color:{{semantic.color.text}}
+  class I cmd
+  class X,E3 bad
+  class LW,FL warn
+  class OUT good

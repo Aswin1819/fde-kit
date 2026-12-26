@@ -90,15 +90,22 @@ in the wrong language and under licenses you cannot ship.
 | Metric | Naive integration | Model Scout |
 |---|---|---|
 | Recommended models you cannot use commercially | 11.4% (24 cases) / 16.4% (12 cases) | **0.0%** in both |
-| Recommended models tagged with the requested language | 27.3% / 31.4% | **60.0% / 63.3%** |
+| Recommended models tagged with the requested language | 27.3% / 31.4% | **60.0% / 70.0%** |
 | Invented model ids | n/a | 0 |
 
-On real Claude (12 cases, Claude Code subscription, `opus` steps, `sonnet` judge), the first run passed
-only 2 of 12 cases: the requirements were perfect, but the shortlists held popular models that do a
-different job (sentiment models for an "urgency" classifier). Fixing the causes (a candidate pool that was
-too small, no zero-shot path for a team's own categories, a scoring bug, two wrong gold labels and an
-under-specified judge rubric) took it to **11 of 12 (91.7%)**, judge score 0.54 -> 0.81. Re-scored with the
-old rubric, the new shortlists still pass 8 of 12, so most of the gain is the product, not the grader.
+On real Claude (12 cases, Claude Code subscription), the first run passed only 2 of 12 cases: the
+requirements were perfect, but the shortlists held popular models that do a different job (sentiment
+models for an "urgency" classifier). Fixing the causes (a candidate pool that was too small, no zero-shot
+path for a team's own categories, a scoring bug, two wrong gold labels and an under-specified judge rubric)
+took it to 11 of 12. Then latency: a profile showed half of each request was starting the `claude` CLI
+twice, so a request now uses one CLI process (`session()`), Sonnet instead of Opus, and a shorter rationale.
+
+| 12 real cases | first run | quality fixes | + latency fixes (now) |
+|---|---|---|---|
+| cases passing every scorer | 16.7% | 91.7% (83.3% with today's Opus judge) | **91.7%** (Opus judge) |
+| usefulness, same Opus judge | - | 0.75 | **0.79** |
+| median time per request | 37.5 s | 19.2 s | **13.4 s** (p95 14.8 s) |
+
 The license and grounding guarantees are enforced in code and do not depend on the model. Full numbers: the example's
 [deployment memo](examples/hf-model-scout/docs/DEPLOYMENT_MEMO.md).
 
@@ -125,7 +132,9 @@ The license and grounding guarantees are enforced in code and do not depend on t
 | `examples/hf-model-scout/` | the worked example |
 | `docs/PLAYBOOK.md` | pick a target, find friction, build in 2-3 days, package, follow up |
 | `docs/LEARNING.md` | reading order, design decisions, exercises |
-| `docs/DECISIONS.md` | scored decisions (target API, templating, eval stack, LLM backends) |
+| `docs/DECISIONS.md` | scored decisions (target API, templating, eval stack, LLM backends, latency, edge cases) |
+| `docs/scenarios.md` | seven real-world scenarios run end to end (scaffold, real API, bad API, latency, hand-over...) |
+| `docs/edge-cases.md` | 57 edge cases: expected, actual, fix and the regression test |
 | `docs/guide/` | the learning guide (`fde-kit-guide.pdf`) and its reproducible build |
 | `docs/images/` | the README demo (rendered from a real CLI run) and the banner, with the scripts that draw them |
 | `docs/design/` | design tokens (slate, Inter, semantic colours, blue accent), fonts and a WCAG contrast check |

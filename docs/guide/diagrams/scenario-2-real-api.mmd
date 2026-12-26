@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  actor F as FDE
+  participant R as Generated repo
+  participant G as GitHub API
+  participant C as Claude (one session)
+  F->>R: base_url, LinkHeaderPagination, list_issues()
+  F->>R: FDE_FIXTURES=record pytest -m live
+  R->>G: GET /repos/{owner}/{repo}/issues
+  G-->>R: 5 issues (16 KB)
+  Note over R: saved to tests/fixtures/cassettes, credentials stripped
+  F->>R: triage, fixture_mode="replay" (no network)
+  loop 3 issues
+    R->>C: issue text, PII redacted
+    C-->>R: summary + category (JSON)
+    Note over R: clip at a word boundary, max 160 chars
+  end
+  R-->>F: 3 triage notes in 11.2 s (4.1 s, then 3.3 s each)

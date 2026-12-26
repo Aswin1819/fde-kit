@@ -1,0 +1,16 @@
+flowchart TD
+  Q["connector.request()"] --> S{"What came back?"}
+  S -- "2xx, JSON" --> OK["return the data"]
+  S -- "2xx, HTML page" --> U["UnexpectedResponseError<br/>hint: wrong base_url or a proxy"]
+  S -- "429, or 403 with<br/>rate limit remaining = 0" --> W["wait for Retry-After / reset,<br/>retry, then RateLimitedError"]
+  S -- "403 with requests left, or 401" --> A["AuthError, no retry<br/>names the env var to fix"]
+  S -- "5xx or timeout" --> R["retry with backoff<br/>(never an unkeyed POST)"]
+  S -- "connection refused" --> T["retry, then TransportError"]
+  classDef cmd fill:{{component.diagram.highlight-bg}},stroke:{{component.diagram.highlight-border}},stroke-width:1.5px,color:{{semantic.color.text}}
+  classDef bad fill:{{semantic.color.error-soft}},stroke:{{semantic.color.error}},color:{{semantic.color.text}}
+  classDef good fill:{{semantic.color.success-soft}},stroke:{{semantic.color.success}},color:{{semantic.color.text}}
+  classDef warn fill:{{semantic.color.warning-soft}},stroke:{{semantic.color.warning}},color:{{semantic.color.text}}
+  class Q cmd
+  class OK good
+  class U,A,T bad
+  class W,R warn

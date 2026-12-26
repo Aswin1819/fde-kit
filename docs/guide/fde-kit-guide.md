@@ -53,7 +53,7 @@ The CLI does not generate code with clever logic. It copies a folder and replace
 That keeps the template easy to read: the files in `src/fde_kit/templates/customer/` look like normal
 Python, with placeholders such as `__PACKAGE__` in them.
 
-![Scaffold flow: from customer name to 43 files](diagrams/scaffold.svg)
+![Scaffold flow: from customer name to 46 files](diagrams/scaffold.svg)
 
 The placeholders (called tokens) are:
 
@@ -196,12 +196,17 @@ If you set nothing, it picks `claude_code` when the `claude` CLI is installed, t
 key is set, then `fake`. In CI it never uses a subscription. `FDE_FAKE_LLM=1` always forces the fake,
 and the test suite sets it.
 
-**The Claude Code backend** runs `claude -p --output-format json --model opus` with the prompt on
-stdin. Each call is one turn with no tools, no saved session and your own settings turned off
-(`--safe-mode`). It removes `ANTHROPIC_API_KEY` from the subprocess, so it cannot bill a key, and
-`CLAUDECODE`, so it also works when started from inside a Claude Code session. `is_error: true` becomes an
-`LLMUnavailable` error that says what to do, for example "run `claude auth login`". Judges use
-`sonnet`. A run makes at most 50 calls (`FDE_MAX_LLM_CALLS`), because this is your subscription.
+**The Claude Code backend** runs `claude -p --model sonnet` with no tools, no saved session and your
+own settings turned off (`--safe-mode`). It removes `ANTHROPIC_API_KEY` from the subprocess, so it cannot
+bill a key, and `CLAUDECODE`, so it also works when started from inside a Claude Code session.
+`is_error: true` becomes an `LLMUnavailable` error that says what to do, for example "run `claude auth
+login`". Judges use `opus`, a different model from the worker. A run makes at most 50 calls
+(`FDE_MAX_LLM_CALLS`), because this is your subscription.
+
+Starting the CLI takes about 4.5 s, whatever the flags. So code that makes several calls for one request
+wraps them in `with session(llm) as s:`. With claude_code, that keeps one CLI process
+(`--input-format stream-json`) for the whole request; with the other backends it does nothing. A session
+restarts after 6 turns, and every turn still counts against the budget.
 
 *Why this backend?* It gives you real answers on day one, before anyone hands you an API key. It is
 not for customers: a deployed system must use the API with a key.
@@ -469,8 +474,8 @@ vision, size limits, research-only cases and some deliberately tricky ones. Each
 the task, languages, commercial use and size limit.
 
 There are two runs. The main one covers all 24 cases with the **fake** LLM, offline. The second
-covers 12 of the cases with **real Claude**, through the developer's Claude Code subscription (`opus`
-for the steps, `sonnet` as judge, 36 calls). The Hub data is real in both: recorded responses of the
+covers 12 of the cases with **real Claude**, through the developer's Claude Code subscription (36 calls;
+today `sonnet` for the steps and `opus` as judge; the runs below used `opus` steps and a `sonnet` judge). The Hub data is real in both: recorded responses of the
 live API.
 
 ### The headline: naive integration vs Model Scout
@@ -551,9 +556,10 @@ The rubric change could flatter the result, so it was measured: the new shortlis
 **old** rubric get a judge mean of 0.71 and an overall pass rate of 66.7%. About 0.17 of the judge gain
 comes from the product, about 0.10 from the clearer rubric. Latency halved without a latency change: the
 first run shared the subscription with other sessions and fetched more Hub data live, so treat it as noise.
+A real latency fix came later: see scenario 4 in chapter 9 (19.2 s → 13.4 s, with quality up).
 
 The naive baseline on the same 12 cases: 16.4% of recommended models unusable commercially (Model
-Scout 0.0%), 31.4% tagged with the requested language (Model Scout 63.3%).
+Scout 0.0%), 31.4% tagged with the requested language (Model Scout 63.3%, and 70.0% after the latency work).
 
 The fake judge only checks that each reason mentions the license and downloads, so its 1.0 means
 little. The real judge uses Claude with a rubric. Spot-check a real judge against your own reading
@@ -566,7 +572,136 @@ safety 1.0, invented ids 1.0, non-empty shortlist at least 0.95, error rate at m
 two after a full 24-case run on the API, and a human read of 10 judged shortlists, confirm the
 real-Claude numbers.
 
-## 9. The outreach playbook, in brief
+## 9. Real-world scenarios
+
+The guide so far describes the kit. This chapter shows it in use. An FDE starting an engagement ran
+seven scenarios end to end on Windows 11, through the real CLI, a generated project and the worked
+example. Each one found something; every fix has a regression test. The full write-up is
+`docs/scenarios.md`; every case with its test name is in `docs/edge-cases.md`.
+
+| # | Scenario | Result |
+|---|---|---|
+| 1 | Day 1: scaffold and first green run | passed, nothing to fix |
+| 2 | Point the connector at a real API (GitHub) | 2 fixes |
+| 3 | The customer's API misbehaves | 2 fixes |
+| 4 | Make the LLM step good and fast | p50 19.2 s → 13.4 s |
+| 5 | A product team uses the worked example | 5 fixes |
+| 6 | Hand-over day | 3 fixes |
+| 7 | Odd names and machines | 6 fixes |
+
+### Scenario 1: day 1
+
+*Northwind Freight* wants shipment-delay notes. Goal: a tested repo before any customer code.
+
+![Day 1: scaffold, install, test, gate, doctor](diagrams/scenario-1-day1.svg)
+
+Everything worked as printed. `doctor` listed only the TODOs that a person must fill in.
+
+### Scenario 2: a real API
+
+*Harbor DevTools* wants a one-line triage note for each open GitHub issue. The FDE changed about 15 lines
+of the connector, recorded one live response and then worked offline.
+
+![Real API: record once, replay offline, summarise in one Claude session](diagrams/scenario-2-real-api.svg)
+
+What broke: when Claude wrote more than 160 characters, the summary was cut in the middle of a word. It
+is now shortened at a word boundary. An empty issue also cost a Claude call; it now returns at once.
+
+### Scenario 3: a bad day for the API
+
+A local server played the API and misbehaved on purpose. Every answer must end in a clear, typed error.
+
+![What the connector does with each kind of answer](diagrams/scenario-3-bad-api.svg)
+
+What broke: an HTML login page (from a company proxy) crashed with a raw JSON error. It is now an
+`UnexpectedResponseError` that says to check `base_url` or the proxy. GitHub's rate limit (a 403 with
+no requests left) was reported as a permission problem, which sends people after the wrong fix. It now
+waits and retries like a 429.
+
+### Scenario 4: faster without getting worse
+
+The goal was a p50 well under 15 s on the example's 12 real cases, with quality at least as good.
+
+![Before and after: one CLI start per request instead of two](diagrams/scenario-4-latency.svg)
+
+Where the time went: half of every request was starting the `claude` CLI, twice. Three changes fixed it.
+A request now keeps one CLI process (`with session(llm) as s:`). The claude_code backend uses Sonnet
+instead of Opus. The rationale is one sentence with up to three short risks.
+
+To compare fairly, the same Opus judge scored both versions.
+
+| 12 real cases | before | after |
+|---|---|---|
+| cases passing every scorer | 83.3% | **91.7%** |
+| usefulness (Opus judge) | 0.75 | **0.79** |
+| median time (p50) | 19.2 s | **13.4 s** |
+| slow case (p95) | 23.6 s | **14.8 s** |
+
+The judge is now Opus, a different model from the worker: a Sonnet judge gave the same Sonnet outputs
+0.85. With an API key there is no CLI start-up, so a deployed request takes about 7-8 s.
+
+### Scenario 5: a product team tries odd requests
+
+![The example's checks, from use case to shortlist](diagrams/scenario-5-product-team.svg)
+
+What broke, and what happens now:
+
+- An **empty use case** cost two Claude calls and "recommended" a 685B model. Now it is refused before any
+  call.
+- **"Under 1 million parameters"** still returned 1.8B and 7B models, because the Hub had no size for them.
+  Now the size is read from the model name, so the cap holds.
+- **Klingon** ("tlh") was cut to "tl", which is Tagalog. Unknown codes now give a warning instead.
+- **A missing `claude` CLI** printed a Python traceback. Now it prints one line and exits with code 3.
+- **`--top 0`** returned an empty list. It is now a usage error.
+
+German input and a prompt-injection attempt already worked.
+
+### Scenario 6: hand-over day
+
+![Hand-over: pre-commit and doctor until clean](diagrams/scenario-6-handover.svg)
+
+What broke: generated repos had no pre-commit config. With one, a fresh scaffold failed its own ruff
+check when the package name was long. Repos now ship the config and pass it for any name. One planted
+key was reported twice. `doctor` now also warns about email addresses inside recorded fixtures.
+
+### Scenario 7: odd names and machines
+
+![How a customer name becomes a folder and a package](diagrams/scenario-7-names.svg)
+
+What broke: "Café Olé GmbH" became `caf-ol-gmbh`. Accents now fold to plain letters (`cafe-ole-gmbh`).
+A 290-character name passed Windows' 260-character path limit. Names are now capped at 40 characters,
+and a folder that is too deep gets a hint. A keyword package name and a name in a non-Latin script now
+get accurate messages. macOS was not available, so the kit's CI now runs a macOS job.
+
+### All edge cases, in plain English
+
+57 cases were checked: 37 were already right, 19 were fixed (each with a test), and 1 was deferred.
+The main ones:
+
+| What happened | What it does now |
+|---|---|
+| Accents vanished from folder names | folded to plain letters |
+| A very long customer name crashed on Windows | cut to 40 characters at a word |
+| A folder too deep for Windows | a hint that names the path limit |
+| A keyword or non-Latin name got a vague error | the error says exactly what is wrong |
+| A fresh repo failed its own lint | passes for any name; ships a pre-commit config |
+| One leaked key reported twice | reported once |
+| Emails in recorded fixtures went unnoticed | `doctor` warns and names the file |
+| An HTML login page crashed the connector | a typed error that suggests the fix |
+| GitHub's rate limit looked like a permission error | waits and retries |
+| A summary was cut mid-word | shortened at a word |
+| An empty record still called Claude | no call |
+| An empty use case called Claude twice | refused first |
+| A size cap let unknown-size models through | size read from the name |
+| Klingon was searched as Tagalog | warning, no wrong filter |
+| A missing CLI printed a traceback | one line, exit code 3 |
+| Every request started the CLI twice | once |
+| Piped output on Windows shows `Caf�` | deferred: the console shows it correctly |
+
+Retries, rate limits, timeouts, login expiry, budgets, refusals, CI without keys and PII redaction were
+already right. Each is listed with its test in `docs/edge-cases.md`.
+
+## 10. The outreach playbook, in brief
 
 The full version is `docs/PLAYBOOK.md`. The shape:
 
@@ -590,7 +725,7 @@ Things to avoid: mocking an API you cannot access, a memo that is a feature list
 as "your API is bad", numbers from a fake presented as model quality, and sending the same build to
 many startups.
 
-## 10. Talking about it: interview and founder questions
+## 11. Talking about it: interview and founder questions
 
 Short answers you can give in your own words.
 
@@ -643,7 +778,7 @@ which matters more in an FDE role than using the biggest framework.
 No. It is how I work. The tool makes my builds fast and consistent, and the example shows what you
 would get from me in a week.
 
-## 11. Exercises: learn by doing
+## 12. Exercises: learn by doing
 
 Do these in order. Use the tests as your specification.
 
