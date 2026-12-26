@@ -3,7 +3,14 @@ import logging
 
 import pytest
 
-from hf_model_scout.observability import SPAN_SINK, JsonFormatter, configure_logging, current_trace_id, get_logger, span
+from hf_model_scout.observability import (
+    SPAN_SINK,
+    JsonFormatter,
+    configure_logging,
+    current_trace_id,
+    get_logger,
+    span,
+)
 
 
 def test_spans_nest_and_share_trace_id():

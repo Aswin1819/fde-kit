@@ -3,7 +3,14 @@ import logging
 
 import pytest
 
-from __PACKAGE__.observability import SPAN_SINK, JsonFormatter, configure_logging, current_trace_id, get_logger, span
+from __PACKAGE__.observability import (
+    SPAN_SINK,
+    JsonFormatter,
+    configure_logging,
+    current_trace_id,
+    get_logger,
+    span,
+)
 
 
 def test_spans_nest_and_share_trace_id():

@@ -8,7 +8,9 @@ import os
 
 import pytest
 
-from __PACKAGE__.connectors.customer import __CLASS__Connector
+from __PACKAGE__.connectors.customer import (
+    __CLASS__Connector,
+)
 
 
 @pytest.mark.live

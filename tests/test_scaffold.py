@@ -17,6 +17,12 @@ TOKEN = re.compile(r"__(CUSTOMER|SLUG|PACKAGE|CLASS|ENV_PREFIX|DATE|KIT_VERSION)
         ("hugging face", "hugging-face", "hugging_face_fde", "HuggingFace"),
         ("  Weird--Name!! 2 ", "weird-name-2", "weird_name_2_fde", "WeirdName2"),
         ("11x", "11x", None, "C11x"),
+        # scenario edge cases: accents fold to plain letters (they used to vanish: "caf-ol-gmbh")
+        ("Café Olé GmbH", "cafe-ole-gmbh", "cafe_ole_gmbh_fde", "CafeOleGmbH"),
+        ("Zürich Straßenbahn", "zurich-strassenbahn", "zurich_strassenbahn_fde", "ZurichStrassenbahn"),
+        ("Øresund Æble Łódź", "oresund-aeble-lodz", "oresund_aeble_lodz_fde", "OresundAebleLodz"),
+        ("Acme/AI", "acme-ai", "acme_ai_fde", "AcmeAI"),
+        ("../../evil", "evil", "evil_fde", "Evil"),  # no path escape: the slug is letters only
     ],
 )
 def test_names(customer, slug, package, cls):
@@ -34,8 +40,21 @@ def test_rejects_empty_and_bad_package():
         Names.from_customer("!!!")
     with pytest.raises(ScaffoldError):
         Names.from_customer("Acme", package="Bad-Name")
-    with pytest.raises(ScaffoldError):
+    with pytest.raises(ScaffoldError, match="keyword"):
         Names.from_customer("Acme", package="class")
+    with pytest.raises(ScaffoldError, match="Latin letters"):
+        Names.from_customer("株式会社")
+
+
+def test_long_customer_names_are_capped_at_whole_words(tmp_path):
+    # A 290-char name made a WinError 3 (path over 260 chars) instead of a repo.
+    long = "Very Long Customer Name " * 12
+    n = Names.from_customer(long)
+    assert len(n.slug) <= 40 and n.slug == "very-long-customer-name-very-long"
+    assert n.package == "very_long_customer_name_very_long_fde"
+    assert Names.from_customer("x" * 80).slug == "x" * 40  # one huge word is cut, not dropped
+    names, files = scaffold(long, tmp_path / f"{n.slug}-fde")
+    assert files and names.customer == long.strip()  # the full name stays in the docs
 
 
 def test_scaffold_renders_everything(tmp_path):
@@ -164,3 +183,34 @@ def test_failed_render_leaves_no_half_written_repo(tmp_path, monkeypatch):
 def test_python_dash_m_works():
     out = subprocess.run([sys.executable, "-m", "fde_kit", "version"], capture_output=True, text=True, check=True)
     assert out.stdout.startswith("fde-kit ")
+
+
+def test_long_windows_path_gets_a_path_limit_hint(tmp_path, capsys, monkeypatch):
+    import fde_kit.cli as cli
+
+    def too_long(*a, **k):
+        raise FileNotFoundError(3, "The system cannot find the path specified")
+
+    monkeypatch.setenv("NO_COLOR", "1")
+    monkeypatch.setattr(cli, "scaffold", too_long)
+    monkeypatch.setattr(cli.os, "name", "nt")
+    deep = tmp_path / ("d" * 200)
+    assert main(["new", "Acme", "--dir", str(deep)]) == 2
+    assert "260 characters" in capsys.readouterr().err
+    assert main(["new", "Acme", "--dir", str(tmp_path / "short")]) == 2
+    assert "permissions" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "customer", ["Ax", "Very Long Customer Name " * 12, "Café Olé Logistics & Freight Services Ltd"]
+)
+def test_generated_repo_passes_its_own_lint_for_any_name_length(tmp_path, customer):
+    # Scenario: a fresh "Contoso Clinics" scaffold failed its own pre-commit ruff hook (an import line grew
+    # past 120 chars once the package name was substituted).
+    ruff = pytest.importorskip("ruff")
+    del ruff
+    dest = tmp_path / "repo"
+    scaffold(customer, dest)
+    for args in (["check", "--no-cache", "."], ["format", "--no-cache", "--check", "."]):
+        r = subprocess.run([sys.executable, "-m", "ruff", *args], cwd=dest, capture_output=True, text=True)
+        assert r.returncode == 0, f"ruff {args[0]} on {customer!r}:\n{r.stdout[-1500:]}{r.stderr[-500:]}"

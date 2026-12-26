@@ -3,14 +3,21 @@
 import datetime as dt
 import json
 
+import pytest
+
+from hf_model_scout.__main__ import main as cli_main
 from hf_model_scout.connectors.hub import HuggingFaceHubConnector
 from hf_model_scout.fake import fake_requirements, fake_responder
-from hf_model_scout.llm import FakeLLM
+from hf_model_scout.llm import FakeLLM, LLMUnavailable
 from hf_model_scout.scout import (
     Candidate,
     Requirements,
+    ScoutInputError,
+    _to_candidate,
     _validate_requirements,
+    check_use_case,
     filter_and_rank,
+    params_from_name,
     render_markdown,
     scout,
     write_rationale,
@@ -196,3 +203,107 @@ def test_prompt_shows_task_hints_and_language_support():
     write_rationale(req, [c], llm, 3)
     prompt = llm.calls[-1][1]
     assert '"hints": ["sentiment"]' in prompt and '"supports_requested_language": true' in prompt
+
+
+class SessionCountingLLM(FakeLLM):
+    """FakeLLM that records sessions, like ClaudeCodeClient's one-process-per-run session."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.sessions = []
+
+    def open_session(self):
+        parent = self
+
+        class S:
+            name, model, calls = parent.name, parent.model, 0
+
+            def complete(self, **kw):
+                self.calls += 1
+                return parent.complete(**kw)
+
+            def close(self):
+                self.closed = True
+
+        s = S()
+        self.sessions.append(s)
+        return s
+
+
+def test_one_scout_run_uses_one_llm_session_for_both_calls():
+    # Latency fix: with claude_code each new CLI process costs 4-5 s, so both calls share one.
+    llm = SessionCountingLLM(fake_responder)
+    with HuggingFaceHubConnector(fixture_mode="replay") as hub:
+        scout(
+            "We sell a helpdesk SaaS and want to auto-triage incoming German support tickets by urgency.",
+            llm=llm,
+            hub=hub,
+            today=TODAY,
+        )
+    assert len(llm.sessions) == 1
+    assert llm.sessions[0].calls == 2 and llm.sessions[0].closed
+
+
+@pytest.mark.parametrize("text", ["", "   ", "asdf", "ok?", None])
+def test_unusable_use_case_is_refused_before_any_call(text):
+    # Scenario: an empty use case used to spend two LLM calls and return a 685B-parameter "pick".
+    llm = FakeLLM(fake_responder)
+    with pytest.raises(ScoutInputError):
+        scout(text, llm=llm)
+    assert llm.calls == []
+
+
+def test_use_case_check_accepts_cjk_and_normalises_whitespace():
+    assert check_use_case("ドイツ語のサポートチケットを緊急度で分類したい").startswith("ドイツ語")
+    assert check_use_case("  classify   tickets\nby urgency ") == "classify tickets by urgency"
+    with pytest.raises(ScoutInputError, match="under 4000"):
+        check_use_case("word " * 1000)
+
+
+def test_cli_exit_codes_for_bad_input_and_backend_failure(monkeypatch, capsys):
+    assert cli_main([""]) == 2 and "describe the job" in capsys.readouterr().err
+
+    def down(*a, **k):
+        raise LLMUnavailable("Claude Code call failed: Not logged in -> run `claude auth login`")
+
+    monkeypatch.setattr("hf_model_scout.__main__.scout", down)
+    assert cli_main(["Classify German support tickets by urgency"]) == 3
+    err = capsys.readouterr().err
+    assert "LLMUnavailable" in err and "claude auth login" in err and "Traceback" not in err
+    with pytest.raises(SystemExit):
+        cli_main(["Classify German support tickets", "--top", "0"])
+
+
+@pytest.mark.parametrize(
+    "model_id,expected",
+    [
+        ("Xylolabs/Hy-MT3-1.8B-GGUF", 1.8),
+        ("vllm-sr/Vela-2.0-0.3B", 0.3),
+        ("org/MiniLM-300M", 0.3),
+        ("Qwen/Qwen3-4B-Instruct-2507", 4.0),
+        ("Helsinki-NLP/opus-mt-en-de", None),
+        ("google-bert/bert-base-uncased", None),
+        ("org/e5-large-v2", None),
+    ],
+)
+def test_params_from_name(model_id, expected):
+    assert params_from_name(model_id) == expected
+
+
+def test_size_cap_applies_to_sizes_read_from_the_name():
+    # Real run: "under 1 million parameters" still returned a 1.8B and a 7B GGUF model (no safetensors metadata).
+    big = _to_candidate({"id": "Xylolabs/Hy-MT3-7B-GGUF", "pipeline_tag": "translation", "tags": ["license:mit"]})
+    small = _to_candidate({"id": "org/tiny-0.5M", "pipeline_tag": "translation", "tags": ["license:mit"]})
+    assert big.params_b == 7.0 and big.size_from_name
+    req = Requirements(task="translation", languages=[], commercial_use=True, max_params_b=0.001)
+    ranked, excluded = filter_and_rank([big, small], req, TODAY)
+    assert [c.id for c in ranked] == ["org/tiny-0.5M"] and excluded.get("too_large") == 1
+    assert any("model name" in f for f in ranked[0].flags)
+
+
+def test_unknown_language_code_is_not_cut_to_another_language():
+    # Real run: Klingon came back as "tlh" and was cut to "tl" (Tagalog), so en->tl models were offered.
+    req = _validate_requirements({"task": "translation", "languages": ["en", "tlh"], "commercial_use": True})
+    assert req.languages == ["en"]
+    assert any("'tlh'" in w and "not filtered" in w for w in req.warnings)
+    assert _validate_requirements({"task": "translation", "languages": ["German", "fr"]}).languages == ["de", "fr"]

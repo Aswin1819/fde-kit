@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models/sandipghimire/X-ALMA-13B-Nepali-Legal-Translator"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Sat, 26 Dec 2026 04:42:39 GMT",
+      "etag": "W/\"993-y1CvBFpW2qhbFL/h81WqmzdWNDc\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2f45bf-2f7d1ba4243917d13537ee62",
+      "ratelimit": "\"api\";r=498;t=201",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 5d22aa4437becf76450a9de89589fd00.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "MAA51-P3",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "aKe3y1Cm6C0UrUyH9PH54xnYdiYiJ4mpXY882afIeuWG1bo4LcLkzw==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "{\"_id\":\"6a5236229a51be312a76f3c7\",\"id\":\"sandipghimire/X-ALMA-13B-Nepali-Legal-Translator\",\"private\":false,\"pipeline_tag\":\"translation\",\"tags\":[\"safetensors\",\"translation\",\"legal\",\"nepali\",\"english\",\"en\",\"ne\",\"base_model:haoranxu/X-ALMA-13B-Group7\",\"base_model:finetune:haoranxu/X-ALMA-13B-Group7\",\"license:other\",\"region:us\"],\"downloads\":0,\"likes\":0,\"modelId\":\"sandipghimire/X-ALMA-13B-Nepali-Legal-Translator\",\"author\":\"sandipghimire\",\"sha\":\"b5ee0264c89c46605dcea4201a47c86fe27293c7\",\"lastModified\":\"2026-07-11T13:19:49.000Z\",\"gated\":false,\"disabled\":false,\"widgetData\":[{\"text\":\"My name is Wolfgang and I live in Berlin\"},{\"text\":\"My name is Sarah and I live in London\"}],\"model-index\":null,\"config\":{\"tokenizer_config\":{\"bos_token\":\"<s>\",\"eos_token\":\"</s>\",\"pad_token\":\"<unk>\",\"unk_token\":\"<unk>\",\"use_default_system_prompt\":false},\"chat_template_jinja\":\"{% if messages[0]['role'] == 'system' %}{% set loop_messages = messages[1:] %}{% set system_message = messages[0]['content'] %}{% else %}{% set loop_messages = messages %}{% set system_message = false %}{% endif %}{% for message in loop_messages %}{% if (message['role'] == 'user') != (loop.index0 % 2 == 0) %}{{ raise_exception('Conversation roles must alternate user/assistant/user/assistant/...') }}{% endif %}{% if loop.index0 == 0 and system_message != false %}{% set content = '<<SYS>>\\\\n' + system_message + '\\\\n<</SYS>>\\\\n\\\\n' + message['content'] %}{% else %}{% set content = message['content'] %}{% endif %}{% if message['role'] == 'user' %}{{ bos_token + '[INST] ' + content.strip() + ' [/INST]' }}{% elif message['role'] == 'assistant' %}{{content.strip() + eos_token }}{% endif %}{% endfor %}\"},\"cardData\":{\"license\":\"other\",\"language\":[\"en\",\"ne\"],\"base_model\":\"haoranxu/X-ALMA-13B-Group7\",\"tags\":[\"translation\",\"legal\",\"nepali\",\"english\"]},\"siblings\":[{\"rfilename\":\".gitattributes\"},{\"rfilename\":\"README.md\"},{\"rfilename\":\"adapter_config.json\"},{\"rfilename\":\"adapter_model.safetensors\"},{\"rfilename\":\"app.py\"},{\"rfilename\":\"chat_template.jinja\"},{\"rfilename\":\"prepare_filtered_adapter.py\"},{\"rfilename\":\"requirements.txt\"},{\"rfilename\":\"test_xalma_pro_custom.py\"},{\"rfilename\":\"test_xalma_pro_filtered.py\"},{\"rfilename\":\"tokenizer.json\"},{\"rfilename\":\"tokenizer_config.json\"},{\"rfilename\":\"train_xalma_pro.py\"}],\"spaces\":[\"sandipghimire/X-ALMA-13B-Nepali-Translation-Space\"],\"createdAt\":\"2026-07-11T12:25:06.000Z\",\"usedStorage\":26235992,\"hashAlgorithm\":\"sha1\",\"storageVersion\":1}"
+  }
+}

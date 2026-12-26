@@ -15,7 +15,9 @@
 | `LLM_PROVIDER` | no | `claude_code` (local testing, your subscription) / `anthropic` / `fake`; see README |
 | `ANTHROPIC_API_KEY` | for deployed use | Claude API access; required in production |
 | `FDE_MODEL` / `FDE_EFFORT` | no | API model + effort (default `claude-sonnet-5-6` / `low`) |
-| `FDE_CC_MODEL` / `FDE_CC_JUDGE_MODEL` | no | Claude Code models (default `opus` / `sonnet`) |
+| `FDE_JUDGE_MODEL` | no | API judge model (default `claude-opus-5-6`) |
+| `FDE_CC_MODEL` / `FDE_CC_JUDGE_MODEL` | no | Claude Code models (default `sonnet` / `opus`) |
+| `FDE_CC_SESSION_TURNS` | no | turns per Claude Code session process before a restart (default 6) |
 | `FDE_MAX_LLM_CALLS` | no | Claude Code calls per run (default 50) |
 | `FDE_FAKE_LLM=1` | no | force the fake client |
 | `FDE_FIXTURES` | no | `off` / `record` / `replay` / `auto` |

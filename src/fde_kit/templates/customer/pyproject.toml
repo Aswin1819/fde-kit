@@ -29,6 +29,8 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+# `ruff format` owns line length. E501 would also flag docstrings that carry a long customer name.
+ignore = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["__PACKAGE__"]

@@ -46,14 +46,25 @@ SUMMARY_SCHEMA = {
 }
 
 
+def clip(text: str, limit: int = 160) -> str:
+    """Shorten to ``limit`` chars at a word boundary, ending in "...". Models overrun length limits."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 3].rsplit(" ", 1)[0].rstrip(",;:-")
+    return cut + "..."
+
+
 def summarize_record(record: dict[str, Any], llm: LLMClient | None = None) -> dict[str, Any]:
     llm = llm or get_llm(fake_responder)
     with span("workflow.summarize_record", record_id=record.get("id")):
-        clean = redact(record.get("text", ""))
+        clean = redact(str(record.get("text") or ""))
+        if not clean.strip():  # nothing to summarise: no LLM call
+            return {"id": record.get("id"), "summary": "", "category": "other"}
         result = complete_json(llm, system=SYSTEM, prompt=f"RECORD:\n{clean}", max_tokens=2000, schema=SUMMARY_SCHEMA)
         category = str(result.get("category", "other")).lower()
         return {
             "id": record.get("id"),
-            "summary": redact(str(result.get("summary", "")))[:160],
+            "summary": clip(redact(str(result.get("summary", "")))),
             "category": category if category in CATEGORIES else "other",
         }

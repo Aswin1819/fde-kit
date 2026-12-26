@@ -52,6 +52,10 @@ Run `fde-kit <command> --help` for each command's options and examples.
 """
 
 
+#: Longest destination folder that leaves room for the deepest template file under MAX_PATH.
+WINDOWS_SAFE_DIR = 160
+
+
 def _venv_commands() -> tuple[str, str]:
     if os.name == "nt":
         return ("python -m venv .venv", r".venv\Scripts\python -m pip install -e .[dev]")
@@ -59,6 +63,7 @@ def _venv_commands() -> tuple[str, str]:
 
 
 def _cmd_new(args: argparse.Namespace) -> int:
+    dest = Path(args.dir or ".")
     try:
         names = Names.from_customer(args.customer, args.package)
         dest = Path(args.dir) if args.dir else Path.cwd() / f"{names.slug}-fde"
@@ -67,7 +72,13 @@ def _cmd_new(args: argparse.Namespace) -> int:
         error(str(exc), exc.hint)
         return EXIT_USAGE
     except OSError as exc:
-        error(f"could not write the repo: {exc}", "Check the folder path and your permissions.")
+        hint = "Check the folder path and your permissions."
+        if os.name == "nt" and len(str(dest.resolve())) > WINDOWS_SAFE_DIR:
+            hint = (
+                "Windows paths stop at 260 characters and the repo nests up to ~90 deep: "
+                "use a shorter --dir, or turn on long paths in Windows."
+            )
+        error(f"could not write the repo: {exc}", hint)
         return EXIT_USAGE
 
     if args.git:

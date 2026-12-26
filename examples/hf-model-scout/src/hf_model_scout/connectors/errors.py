@@ -32,7 +32,7 @@ class ClientError(ConnectorError):
 
 
 class RateLimitedError(ConnectorError):
-    """429 that persisted through every retry."""
+    """429 (or 403 with an exhausted rate-limit window) that persisted through every retry."""
 
 
 class ServerError(ConnectorError):
@@ -41,6 +41,10 @@ class ServerError(ConnectorError):
 
 class TransportError(ConnectorError):
     """Network-level failure (DNS, connect, timeout) after retries."""
+
+
+class UnexpectedResponseError(ConnectorError):
+    """A 2xx answer that is not the JSON the endpoint promised (HTML login page, proxy error)."""
 
 
 class FixtureMissingError(ConnectorError):

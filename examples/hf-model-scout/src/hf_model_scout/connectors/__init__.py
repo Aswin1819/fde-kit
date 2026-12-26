@@ -10,6 +10,7 @@ from .errors import (
     RateLimitedError,
     ServerError,
     TransportError,
+    UnexpectedResponseError,
 )
 from .pagination import CursorPagination, LinkHeaderPagination, NoPagination, OffsetPagination, PageNumberPagination
 from .ratelimit import RetryPolicy
@@ -37,4 +38,5 @@ __all__ = [
     "ServerError",
     "TransportError",
     "FixtureMissingError",
+    "UnexpectedResponseError",
 ]

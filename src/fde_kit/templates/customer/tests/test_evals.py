@@ -4,7 +4,13 @@ import pytest
 
 from __PACKAGE__.evals import EvalCase, LLMJudge, check_gate, load_dataset, run_eval
 from __PACKAGE__.evals.dataset import DatasetError
-from __PACKAGE__.evals.scorers import contains_all, exact_match, has_keys, max_length, no_pii
+from __PACKAGE__.evals.scorers import (
+    contains_all,
+    exact_match,
+    has_keys,
+    max_length,
+    no_pii,
+)
 from __PACKAGE__.llm import FakeLLM, extract_json
 from __PACKAGE__.workflow import fake_responder, summarize_record
 
@@ -69,6 +75,22 @@ def test_example_workflow_redacts_before_llm():
     out = summarize_record({"id": "r1", "text": "Refund please, reach me at ana@example.com."}, llm)
     assert out["category"] == "billing"
     assert "ana@example.com" not in llm.calls[0][1]
+
+
+def test_overlong_summary_is_clipped_at_a_word_boundary():
+    # Seen with real Claude: the model ignored "max 160 chars" and the old [:160] cut mid-word.
+    long = "Refactors routing so automatic OPTIONS is a separate internal route " * 4
+    llm = FakeLLM(lambda s, p: json.dumps({"summary": long, "category": "bug"}))
+    out = summarize_record({"id": "r2", "text": "anything"}, llm)
+    assert len(out["summary"]) <= 160 and out["summary"].endswith("...")
+    assert out["summary"][:-3].split()[-1] in long.split()  # last word is whole
+
+
+@pytest.mark.parametrize("text", ["", "   ", None])
+def test_empty_record_makes_no_llm_call(text):
+    llm = FakeLLM(fake_responder)
+    out = summarize_record({"id": "r3", "text": text}, llm)
+    assert out == {"id": "r3", "summary": "", "category": "other"} and llm.calls == []
 
 
 def test_smoke_evals_pass_gate_offline(tmp_path):

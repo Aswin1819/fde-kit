@@ -128,10 +128,22 @@ def test_explicit_provider_and_typo(no_flags):
 def test_claude_code_models_for_main_and_judge(no_flags):
     no_flags.setenv("LLM_PROVIDER", "claude_code")
     no_flags.setenv("FDE_CLAUDE_CLI", "claude")
-    assert get_llm().model == "opus"
-    assert get_llm(role="judge").model == "sonnet"
+    assert get_llm().model == "sonnet"
+    assert get_llm(role="judge").model == "opus"  # a judge never grades its own model
     no_flags.setenv("FDE_CC_MODEL", "claude-opus-5-6")
     assert get_llm().model == "claude-opus-5-6"
+
+
+def test_api_judge_defaults_to_a_different_model_than_the_worker(no_flags):
+    seen = []
+    no_flags.setattr(llm_mod, "ClaudeClient", lambda model=None: seen.append(model) or SimpleNamespace(model=model))
+    no_flags.setenv("LLM_PROVIDER", "anthropic")
+    get_llm()
+    get_llm(role="judge")
+    assert seen == [None, llm_mod.DEFAULT_JUDGE_MODEL] and llm_mod.DEFAULT_JUDGE_MODEL != llm_mod.DEFAULT_MODEL
+    no_flags.setenv("FDE_JUDGE_MODEL", "claude-sonnet-5-6")
+    get_llm(role="judge")
+    assert seen[-1] == "claude-sonnet-5-6"
 
 
 def test_claude_code_without_cli_is_a_clear_error(no_flags):
@@ -189,7 +201,7 @@ def test_claude_code_command_env_and_parsing(monkeypatch):
     resp = cc(runner).complete(system="Be brief.", prompt="email ana@example.com")
     cmd, kw = runner.calls[0]
     assert cmd[:4] == ["claude", "-p", "--output-format", "json"]
-    assert cmd[cmd.index("--model") + 1] == "opus"
+    assert cmd[cmd.index("--model") + 1] == "sonnet"
     assert cmd[cmd.index("--max-turns") + 1] == "1"
     assert cmd[cmd.index("--tools") + 1] == ""  # no tools at all
     assert "--safe-mode" in cmd and "--no-session-persistence" in cmd
@@ -288,6 +300,167 @@ def test_complete_json_gives_up_after_one_retry():
     with pytest.raises(LLMError, match="schema"):
         complete_json(llm, system="s", prompt="p", schema=SCHEMA)
     assert len(llm.calls) == 2
+
+
+# ------------------------------------------------------------------ sessions (one CLI process, many calls)
+class FakeStdin:
+    def __init__(self, proc):
+        self.proc, self.closed = proc, False
+
+    def write(self, data):
+        if self.closed or self.proc.dead:
+            raise BrokenPipeError("pipe closed")
+        self.proc.on_message(json.loads(data))
+
+    def flush(self):
+        pass
+
+    def close(self):
+        self.closed = True
+        self.proc.stdout.put(None)
+
+
+class FakeStdout:
+    """Iterates lines as the fake process 'prints' them; None ends the stream."""
+
+    def __init__(self):
+        import queue
+
+        self.q = queue.Queue()
+
+    def put(self, line):
+        self.q.put(line)
+
+    def __iter__(self):
+        while (line := self.q.get()) is not None:
+            yield line
+
+
+class FakeProc:
+    """Stands in for `claude -p --input-format stream-json`: one result line per user message."""
+
+    def __init__(self, cmd, replies=None, **kwargs):
+        self.cmd, self.kwargs = cmd, kwargs
+        self.replies = list(replies or [])
+        self.messages = []
+        self.dead = False
+        self.stdout, self.stderr = FakeStdout(), iter(["warning: on stderr\n"])
+        self.stdin = FakeStdin(self)
+        self.killed = False
+
+    def on_message(self, msg):
+        self.messages.append(msg)
+        reply = self.replies.pop(0) if self.replies else RESULT
+        if reply == "die":  # the CLI exits without answering
+            self.dead = True
+            self.stdout.put(None)
+        elif reply == "hang":
+            pass
+        else:
+            self.stdout.put("not json, a stray warning\n")
+            self.stdout.put(json.dumps({"type": "assistant"}) + "\n")
+            self.stdout.put(json.dumps({**reply, "type": "result"}) + "\n")
+
+    def poll(self):
+        return 1 if self.dead else None
+
+    def wait(self, timeout=None):
+        return 0
+
+    def kill(self):
+        self.killed = True
+
+
+class FakePopen:
+    def __init__(self, *replies_per_proc):
+        self.replies = list(replies_per_proc)
+        self.procs = []
+
+    def __call__(self, cmd, **kwargs):
+        proc = FakeProc(cmd, self.replies.pop(0) if self.replies else None, **kwargs)
+        self.procs.append(proc)
+        return proc
+
+
+def cc_session(popen, **kw):
+    return llm_mod.ClaudeCodeSession(cc(StubRunner(), **kw), popen=popen)
+
+
+def test_session_reuses_one_process_and_sends_instructions_per_turn(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-should-not-leak")
+    popen = FakePopen()
+    with cc_session(popen) as s:
+        a = s.complete(system="Plan it.", prompt="email ana@example.com")
+        b = s.complete(system="Answer it.", prompt="second")
+    assert len(popen.procs) == 1 and s.processes_started == 1
+    proc = popen.procs[0]
+    cmd = proc.cmd
+    assert cmd[:6] == ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json"]
+    assert cmd[cmd.index("--system-prompt") + 1] == llm_mod.SESSION_SYSTEM
+    assert "\n" not in llm_mod.SESSION_SYSTEM  # safe on a cmd.exe command line
+    assert "ANTHROPIC_API_KEY" not in proc.kwargs["env"]
+    first = proc.messages[0]["message"]["content"]
+    assert first.startswith("<instructions>\nPlan it.\n</instructions>") and "[EMAIL]" in first
+    assert "ana@example.com" not in first
+    assert proc.messages[1]["message"]["content"].startswith("<instructions>\nAnswer it.")
+    assert a.text == b.text == '{"ok": true}' and a.input_tokens == 15
+    assert ClaudeCodeClient.calls_used() == 2  # each turn counts against the budget
+
+
+def test_session_error_result_explains_login():
+    bad = {**RESULT, "is_error": True, "result": "Not logged in. Please log in."}
+    with pytest.raises(LLMUnavailable, match="claude auth login"), cc_session(FakePopen([bad])) as s:
+        s.complete(system="s", prompt="p")
+
+
+def test_session_restarts_after_the_cli_dies():
+    popen = FakePopen(["die"], None)
+    s = cc_session(popen)
+    with pytest.raises(LLMUnavailable, match="exited before answering"):
+        s.complete(system="s", prompt="p")
+    assert s.complete(system="s", prompt="p").text == '{"ok": true}'  # a fresh process
+    assert len(popen.procs) == 2
+    s.close()
+
+
+def test_session_timeout_raises_and_closes_the_process():
+    popen = FakePopen(["hang"])
+    s = cc_session(popen, timeout=0.2)
+    with pytest.raises(LLMUnavailable, match="timed out"):
+        s.complete(system="s", prompt="p")
+    assert s._proc is None  # closed; the next call starts again
+
+
+def test_session_restarts_after_max_turns(monkeypatch):
+    monkeypatch.setenv("FDE_CC_SESSION_TURNS", "2")
+    popen = FakePopen()
+    with cc_session(popen) as s:
+        for _ in range(3):
+            s.complete(system="s", prompt="p")
+    assert len(popen.procs) == 2  # turns 1-2 in the first process, turn 3 in a new one
+
+
+def test_session_refusal_and_budget():
+    with pytest.raises(LLMRefusal), cc_session(FakePopen([{**RESULT, "stop_reason": "refusal"}])) as s:
+        s.complete(system="s", prompt="p")
+    with cc_session(FakePopen(), max_calls=1) as s, pytest.raises(LLMBudgetExceeded):
+        s.complete(system="s", prompt="p")  # the refusal above already used the one call
+
+
+def test_session_helper_passes_other_backends_through():
+    fake = FakeLLM()
+    with llm_mod.session(fake) as s:
+        assert s is fake
+    client = cc(StubRunner())
+    with llm_mod.session(client) as s:
+        assert isinstance(s, llm_mod.ClaudeCodeSession) and s.model == client.model
+
+
+def test_complete_json_retry_works_inside_a_session():
+    popen = FakePopen([{**RESULT, "result": "no json here"}, {**RESULT, "result": '{"a": 1}'}])
+    with cc_session(popen) as s:
+        assert complete_json(s, system="s", prompt="p") == {"a": 1}
+    assert len(popen.procs) == 1 and len(popen.procs[0].messages) == 2
 
 
 # ------------------------------------------------------------------ one real call (opt-in)

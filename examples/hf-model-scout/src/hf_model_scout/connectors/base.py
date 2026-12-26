@@ -29,7 +29,7 @@ import httpx
 
 from ..observability import get_logger, span
 from .auth import Auth, NoAuth
-from .errors import ConnectorError, TransportError, error_for_status
+from .errors import ConnectorError, TransportError, UnexpectedResponseError, error_for_status
 from .fixtures import FixtureMode, FixtureTransport
 from .pagination import NoPagination, Paginator
 from .ratelimit import RateLimitInfo, RetryPolicy, Throttle, parse_rate_limit
@@ -191,15 +191,16 @@ class RestConnector:
                         self.throttle.block_for(min(info.reset_after, policy.max_delay))
                     return response
 
-                retryable = response.status_code in policy.retry_statuses and (
-                    response.status_code == 429 or not unsafe_to_replay
-                )
+                # GitHub and others signal an exhausted rate limit with 403 + remaining=0: treat it as 429,
+                # not as bad credentials.
+                status = 429 if response.status_code == 403 and info.remaining == 0 else response.status_code
+                retryable = status in policy.retry_statuses and (status == 429 or not unsafe_to_replay)
                 if retryable and attempt < policy.max_attempts:
-                    delay = self._retry_delay(response.status_code, info, attempt)
+                    delay = self._retry_delay(status, info, attempt)
                     if delay > policy.max_delay:
                         # Retrying sooner than the server asked only burns attempts on more 429s.
                         raise error_for_status(
-                            response.status_code,
+                            status,
                             f"{method} {_path_only(path)} -> HTTP {response.status_code}: the server asked to wait "
                             f"{delay:.0f}s, longer than RetryPolicy.max_delay ({policy.max_delay:.0f}s).",
                             request_id=response.headers.get("x-request-id"),
@@ -218,7 +219,7 @@ class RestConnector:
 
                 body = response.text[:500]
                 raise error_for_status(
-                    response.status_code,
+                    status,
                     f"{method} {_path_only(path)} -> HTTP {response.status_code}: {body[:200]}",
                     body=body,
                     request_id=response.headers.get("x-request-id"),
@@ -235,10 +236,10 @@ class RestConnector:
 
     # -- helpers -------------------------------------------------------------
     def get_json(self, path: str, params: Params | None = None) -> Any:
-        return self.request("GET", path, params=params).json()
+        return _json(self.request("GET", path, params=params), "GET", path)
 
     def post_json(self, path: str, body: Any, *, idempotency_key: str | None = None) -> Any:
-        return self.request("POST", path, json_body=body, idempotency_key=idempotency_key).json()
+        return _json(self.request("POST", path, json_body=body, idempotency_key=idempotency_key), "POST", path)
 
     def paginate(
         self,
@@ -265,7 +266,7 @@ class RestConnector:
                 raise ConnectorError(f"Pagination loop: the server repeated the request for {_path_only(url)}.")
             seen.add(key)
             response = self.request("GET", url, params=query)
-            payload = response.json()
+            payload = _json(response, "GET", path)
             for item in pager.items(payload):
                 yield item
                 items += 1
@@ -281,6 +282,22 @@ class RestConnector:
             next_host = httpx.URL(url).host
             if next_host and next_host != httpx.URL(self.base_url).host:
                 raise ConnectorError(f"Refusing to follow a next link to another host ({next_host}).")
+
+
+def _json(response: httpx.Response, method: str, path: str) -> Any:
+    """The body as JSON, or UnexpectedResponseError naming what came back (an SSO page, a proxy error...)."""
+    try:
+        return response.json()
+    except ValueError as exc:
+        ctype = response.headers.get("content-type", "?").split(";")[0]
+        snippet = " ".join(response.text[:120].split())
+        raise UnexpectedResponseError(
+            f"{method} {_path_only(path)} -> HTTP {response.status_code} but the body is not JSON ({ctype}): "
+            f"{snippet!r}. A login page or proxy error usually means a wrong base_url or a network gateway.",
+            status=response.status_code,
+            body=response.text[:500],
+            request_id=response.headers.get("x-request-id"),
+        ) from exc
 
 
 def _path_only(path: str) -> str:

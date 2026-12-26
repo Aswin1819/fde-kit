@@ -24,6 +24,7 @@ import os
 import re
 import shutil
 import tempfile
+import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
 from importlib import resources
@@ -32,6 +33,13 @@ from pathlib import Path
 from . import __version__
 
 TEMPLATE_NAME = "customer"
+#: Longest slug built from a customer name. Long names made Windows paths pass 260 chars.
+MAX_SLUG = 40
+#: Letters that Unicode decomposition does not reduce to ASCII (NFKD handles é, ü, ó, ...).
+_LETTERS = str.maketrans(
+    {"ß": "ss", "Æ": "Ae", "æ": "ae", "Ø": "O", "ø": "o", "Œ": "Oe", "œ": "oe", "Ł": "L", "ł": "l"}
+    | {"Đ": "D", "đ": "d", "Þ": "Th", "þ": "th"}
+)
 _SKIP_NAMES = {"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache", ".DS_Store"}
 _BINARY_SUFFIXES = {".png", ".gif", ".jpg", ".jpeg", ".ico", ".pdf"}
 
@@ -63,15 +71,20 @@ class Names:
                 f"Customer name {customer!r} contains quotes, backslashes, backticks, $ or control characters.",
                 'Use plain letters, digits, spaces and simple punctuation, e.g. `fde-kit new "Acme AI"`.',
             )
-        words = re.findall(r"[A-Za-z0-9]+", customer)
+        # "Café Olé" -> "Cafe Ole": accents fold to plain letters instead of disappearing.
+        folded = unicodedata.normalize("NFKD", customer.translate(_LETTERS))
+        ascii_name = folded.encode("ascii", "ignore").decode()
+        words = _cap_words(re.findall(r"[A-Za-z0-9]+", ascii_name), MAX_SLUG)
         if not words:
             raise ScaffoldError(
-                f"Customer name {customer!r} has no letters or digits.",
-                'Use the company or product name, e.g. `fde-kit new "Acme AI"`.',
+                f"Customer name {customer!r} has no Latin letters or digits to build folder and package names from.",
+                'Use the company or product name in Latin letters, e.g. `fde-kit new "Acme AI"`.',
             )
         slug = "-".join(w.lower() for w in words)
         pkg = package or (slug.replace("-", "_") + "_fde")
-        if not re.fullmatch(r"[a-z_][a-z0-9_]*", pkg) or keyword.iskeyword(pkg):
+        if keyword.iskeyword(pkg):
+            raise ScaffoldError(f"Package name {pkg!r} is a Python keyword.", f"Try `--package {pkg}_fde`.")
+        if not re.fullmatch(r"[a-z_][a-z0-9_]*", pkg):
             raise ScaffoldError(
                 f"Package name {pkg!r} is not a valid lowercase Python identifier.",
                 "Pass one explicitly, e.g. `--package acme_fde`.",
@@ -97,6 +110,18 @@ class Names:
             "__DATE__": _dt.date.today().isoformat(),
             "__KIT_VERSION__": __version__,
         }
+
+
+def _cap_words(words: list[str], limit: int) -> list[str]:
+    """Keep whole words while the hyphen-joined slug fits in ``limit``; the first word is cut if needed."""
+    kept: list[str] = []
+    for w in words:
+        if len("-".join([*kept, w])) > limit:
+            break
+        kept.append(w)
+    if not kept and words:
+        kept = [words[0][:limit]]
+    return kept
 
 
 def template_root() -> Path:

@@ -32,7 +32,7 @@ MEMO_SECTIONS = [
 ]
 _SECRET_PATTERNS = [
     ("Anthropic API key", re.compile(r"sk-ant-[A-Za-z0-9_\-]{20,}")),
-    ("OpenAI-style key", re.compile(r"\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_\-]{32,}")),
+    ("OpenAI-style key", re.compile(r"\bsk-(?!ant-)(?:proj-|svcacct-)?[A-Za-z0-9_\-]{32,}")),  # not sk-ant-
     ("Stripe key", re.compile(r"\b(?:sk|rk)_live_[A-Za-z0-9]{16,}")),
     ("Slack token", re.compile(r"\bxox[baprs]-[A-Za-z0-9\-]{10,}")),
     ("Private key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")),
@@ -40,6 +40,9 @@ _SECRET_PATTERNS = [
     ("AWS access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("Hugging Face token", re.compile(r"\bhf_[A-Za-z0-9]{30,}\b")),
 ]
+_EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}")
+#: Addresses that are not personal data: documentation domains and no-reply senders.
+_PLACEHOLDER_EMAIL = re.compile(r"@(?:[\w.-]+\.)?(?:example\.(?:com|org|net)|test|invalid|localhost)$|noreply", re.I)
 _SCAN_SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "build", "dist"}
 _SCAN_SUFFIXES = {".py", ".md", ".toml", ".yaml", ".yml", ".json", ".jsonl", ".txt", ".cfg", ".ini", ".env", ""}
 
@@ -165,7 +168,24 @@ def check_fixtures(root: Path) -> list[Finding]:
             bad.append(c.name)
     if bad:
         return [Finding("fixtures", "error", f"Unreadable fixture files: {', '.join(bad[:5])}.")]
-    return [Finding("fixtures", "ok", f"{len(cassettes)} recorded fixture file(s).")]
+    findings = [Finding("fixtures", "ok", f"{len(cassettes)} recorded fixture file(s).")]
+    # The recorder scrubs credentials and sensitive keys, not free text: an email inside a
+    # ticket body is committed as-is. Flag it so a person decides before the repo is shared.
+    with_emails = []
+    for c in cassettes:
+        found = {m.lower() for m in _EMAIL.findall(_read(c)) if not _PLACEHOLDER_EMAIL.search(m)}
+        if found:
+            with_emails.append(f"{c.name} ({len(found)})")
+    if with_emails:
+        findings.append(
+            Finding(
+                "fixtures",
+                "warn",
+                f"Email addresses in recorded fixtures: {', '.join(with_emails[:5])}.",
+                "Check they are not customer personal data; replace them (e.g. ana@example.com) before sharing.",
+            )
+        )
+    return findings
 
 
 def check_eval_datasets(root: Path) -> list[Finding]:

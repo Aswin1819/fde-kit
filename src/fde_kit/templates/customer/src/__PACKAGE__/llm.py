@@ -20,18 +20,21 @@ If ``LLM_PROVIDER`` is unset, ``get_llm()`` decides:
 Every eval report records which backend ran, so fake numbers are never taken for real ones.
 
 ClaudeClient (API) defaults:
-* model ``claude-sonnet-5-6`` (FDE_MODEL to change); effort ``low`` (FDE_EFFORT)
+* model ``claude-sonnet-5-6`` (FDE_MODEL to change); effort ``low`` (FDE_EFFORT); judges use
+  ``claude-opus-5-6`` (FDE_JUDGE_MODEL), so a judge never grades its own model's work
 * server-side refusal fallbacks on (FDE_FALLBACKS=0 to turn off)
 
 ClaudeCodeClient (subscription) defaults:
-* model ``opus``, the alias for the newest Opus (FDE_CC_MODEL to change); judges use
-  ``sonnet`` (FDE_CC_JUDGE_MODEL)
+* model ``sonnet``, the alias for the newest Sonnet (FDE_CC_MODEL to change); judges use
+  ``opus`` (FDE_CC_JUDGE_MODEL). On the worked example Sonnet matched Opus quality ~35% faster.
 * one turn, no tools, no session saved, user/project customisations off (``--safe-mode``)
 * ``ANTHROPIC_API_KEY`` / ``ANTHROPIC_AUTH_TOKEN`` and ``CLAUDECODE`` are removed from the
   subprocess environment, so it can't bill an API key and runs inside a Claude Code session.
   ``CLAUDE_CODE_OAUTH_TOKEN`` passes through when set.
 * at most FDE_MAX_LLM_CALLS (default 50) calls per process, because each call uses
   the developer's subscription.
+* each ``complete()`` starts the CLI, which costs 4-5 s before the model runs. Wrap
+  related calls in ``with session(llm) as s:`` to start it once for all of them.
 
 Every backend redacts PII from the prompt before it leaves the process.
 """
@@ -40,6 +43,7 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import re
 import shlex
 import shutil
@@ -47,7 +51,9 @@ import subprocess
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections import deque
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -57,8 +63,9 @@ from .pii import redact
 
 log = get_logger("llm")
 DEFAULT_MODEL = "claude-sonnet-5-6"
-CLAUDE_CODE_MODEL = "opus"
-CLAUDE_CODE_JUDGE_MODEL = "sonnet"
+DEFAULT_JUDGE_MODEL = "claude-opus-5-6"
+CLAUDE_CODE_MODEL = "sonnet"
+CLAUDE_CODE_JUDGE_MODEL = "opus"
 PROVIDERS = ("claude_code", "anthropic", "fake")
 
 
@@ -276,13 +283,7 @@ class ClaudeCodeClient:
                 raise LLMUnavailable(f"could not start the claude CLI ({self.cli}): {exc}") from exc
             latency = round((time.perf_counter() - started) * 1000, 1)
             data = self._parse(proc)
-            usage = data.get("usage") or {}
-            in_tok = sum(
-                int(usage.get(k) or 0)
-                for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
-            )
-            out_tok = int(usage.get("output_tokens") or 0)
-            model = next(iter(data.get("modelUsage") or {}), self.model)
+            in_tok, out_tok, model = _usage(data, self.model)
             sp.set(
                 latency_ms=latency,
                 input_tokens=in_tok,
@@ -319,6 +320,11 @@ class ClaudeCodeClient:
         if not isinstance(data, dict):
             err = (proc.stderr or out or "").strip()[:300]
             raise LLMUnavailable(f"claude CLI returned no JSON result (exit {proc.returncode}): {err!r}")
+        return ClaudeCodeClient._check(data)
+
+    @staticmethod
+    def _check(data: dict[str, Any]) -> dict[str, Any]:
+        """Raise LLMUnavailable for an error result (with a login hint where it fits)."""
         if data.get("is_error"):
             msg = str(data.get("result") or data.get("subtype") or "unknown error")
             hint = ""
@@ -326,6 +332,189 @@ class ClaudeCodeClient:
                 hint = " -> run `claude auth login` (or set CLAUDE_CODE_OAUTH_TOKEN), then retry"
             raise LLMUnavailable(f"Claude Code call failed: {msg[:300]}{hint}")
         return data
+
+    def open_session(self) -> ClaudeCodeSession:
+        """One CLI process for several calls (see ``session()``)."""
+        return ClaudeCodeSession(self)
+
+
+#: System prompt of a session process. Each turn carries its own instructions.
+SESSION_SYSTEM = (
+    "You are called by a program. Each user message carries its own <instructions>. "
+    "Follow only the instructions in the latest message; earlier turns are finished, separate tasks."
+)
+
+
+class ClaudeCodeSession:
+    """Several calls through one long-lived ``claude -p --input-format stream-json`` process.
+
+    Starting the CLI costs about 4-5 s per process, more than a short model call. A
+    session pays it once: later turns cost about the model time alone. The process
+    keeps the conversation, so a session is for one unit of work (one request, one
+    record), not a whole batch. It restarts after FDE_CC_SESSION_TURNS turns (default 6)
+    to keep the context small. Budget, PII redaction and error handling match
+    ``ClaudeCodeClient.complete``.
+    """
+
+    def __init__(self, client: ClaudeCodeClient, *, popen: Callable[..., Any] | None = None) -> None:
+        self.client = client
+        self.name = client.name
+        self.model = client.model
+        self.max_turns = int(os.environ.get("FDE_CC_SESSION_TURNS", "6"))
+        self._popen = popen or subprocess.Popen
+        self._proc: Any = None
+        self._lines: queue.Queue[str | None] = queue.Queue()
+        self._stderr: deque[str] = deque(maxlen=20)
+        self._lock = threading.Lock()
+        self.turns = 0
+        self.processes_started = 0
+
+    def command(self) -> list[str]:
+        c = self.client
+        if not c.cli:
+            raise LLMUnavailable("Claude Code CLI not found: install it, or set LLM_PROVIDER=anthropic|fake.")
+        cmd = [c.cli, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
+        cmd += ["--model", self.model, *CLAUDE_CODE_FLAGS]
+        if c.effort:
+            cmd += ["--effort", c.effort]
+        cmd += ["--system-prompt", SESSION_SYSTEM]  # one line: safe through cmd.exe as well
+        return cmd + shlex.split(os.environ.get("FDE_CC_EXTRA_ARGS", ""))
+
+    def _start(self) -> None:
+        self.close()
+        self._lines = queue.Queue()
+        try:
+            proc = self._popen(
+                self.command(),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=ClaudeCodeClient.env(),
+                cwd=tempfile.gettempdir(),
+                bufsize=1,
+            )
+        except OSError as exc:
+            raise LLMUnavailable(f"could not start the claude CLI ({self.client.cli}): {exc}") from exc
+        lines = self._lines
+
+        def pump(stream: Any, sink: Callable[[str | None], None]) -> None:
+            try:
+                for line in stream:
+                    sink(line)
+            except (OSError, ValueError):
+                pass
+            sink(None)
+
+        threading.Thread(target=pump, args=(proc.stdout, lines.put), daemon=True).start()
+        if proc.stderr is not None:
+            threading.Thread(
+                target=pump, args=(proc.stderr, lambda s: s is not None and self._stderr.append(s)), daemon=True
+            ).start()
+        self._proc, self.turns = proc, 0
+        self.processes_started += 1
+
+    def _result(self, deadline: float) -> dict[str, Any]:
+        while True:
+            try:
+                line = self._lines.get(timeout=max(0.0, deadline - time.monotonic()))
+            except queue.Empty:
+                self.close()
+                raise LLMUnavailable(f"claude CLI timed out after {self.client.timeout:.0f}s") from None
+            if line is None:
+                self._proc = None
+                tail = "".join(self._stderr).strip()[-300:]
+                raise LLMUnavailable(f"claude CLI exited before answering: {tail!r}")
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue  # stray warning line
+            if isinstance(event, dict) and event.get("type") == "result":
+                return ClaudeCodeClient._check(event)
+
+    def complete(self, *, system: str, prompt: str, max_tokens: int = 4000) -> LLMResponse:
+        if self.client.redact_pii:
+            prompt = redact(prompt)
+        content = f"<instructions>\n{system}\n</instructions>\n\n{prompt}"
+        message = json.dumps({"type": "user", "message": {"role": "user", "content": content}})
+        with self._lock:
+            if self._proc is None or self._proc.poll() is not None or self.turns >= self.max_turns:
+                self._start()
+            self.client._take_budget()
+            with span("llm.complete", model=self.model, provider=self.name, session_turn=self.turns + 1) as sp:
+                started = time.perf_counter()
+                try:
+                    self._proc.stdin.write(message + "\n")
+                    self._proc.stdin.flush()
+                except (OSError, ValueError) as exc:
+                    self._proc = None
+                    raise LLMUnavailable(f"claude CLI stopped accepting input: {exc}") from exc
+                data = self._result(time.monotonic() + self.client.timeout)
+                self.turns += 1
+                latency = round((time.perf_counter() - started) * 1000, 1)
+                in_tok, out_tok, model = _usage(data, self.model)
+                sp.set(latency_ms=latency, input_tokens=in_tok, output_tokens=out_tok, resolved_model=model)
+        if data.get("stop_reason") == "refusal":
+            raise LLMRefusal("Model declined the request (claude_code)")
+        return LLMResponse(
+            text=str(data.get("result") or ""),
+            model=model,
+            input_tokens=in_tok,
+            output_tokens=out_tok,
+            stop_reason=data.get("stop_reason"),
+            latency_ms=latency,
+        )
+
+    def close(self) -> None:
+        proc, self._proc = self._proc, None
+        if proc is None:
+            return
+        try:
+            if proc.stdin:
+                proc.stdin.close()
+            proc.wait(timeout=5)
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            proc.kill()
+
+    def __enter__(self) -> ClaudeCodeSession:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+
+def _usage(data: dict[str, Any], default_model: str) -> tuple[int, int, str]:
+    usage = data.get("usage") or {}
+    in_tok = sum(
+        int(usage.get(k) or 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+    )
+    model = next(iter(data.get("modelUsage") or {}), default_model)
+    return in_tok, int(usage.get("output_tokens") or 0), model
+
+
+@contextmanager
+def session(llm: LLMClient) -> Iterator[LLMClient]:
+    """Run several related calls as one unit of work.
+
+    ``claude_code`` keeps one CLI process for the block, which saves the 4-5 s start-up
+    on every call after the first. The other backends have no start-up cost and are
+    yielded unchanged::
+
+        with session(llm) as s:
+            plan = complete_json(s, system=PLAN, prompt=...)
+            answer = complete_json(s, system=ANSWER, prompt=...)
+    """
+    opener = getattr(llm, "open_session", None)
+    if opener is None:
+        yield llm
+        return
+    s = opener()
+    try:
+        yield s
+    finally:
+        s.close()
 
 
 # ------------------------------------------------------------------ fake
@@ -382,7 +571,7 @@ def get_llm(fake_responder: Responder | None = None, *, role: str = "main") -> L
         )
         return ClaudeCodeClient(model)
     if provider == "anthropic":
-        return ClaudeClient(os.environ.get("FDE_JUDGE_MODEL") if role == "judge" else None)
+        return ClaudeClient(os.environ.get("FDE_JUDGE_MODEL", DEFAULT_JUDGE_MODEL) if role == "judge" else None)
     return FakeLLM(fake_responder)
 
 

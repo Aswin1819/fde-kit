@@ -1,6 +1,13 @@
 import pytest
 
-from hf_model_scout.pii import contains_pii, find_pii, iban_ok, luhn_ok, redact, redact_obj
+from hf_model_scout.pii import (
+    contains_pii,
+    find_pii,
+    iban_ok,
+    luhn_ok,
+    redact,
+    redact_obj,
+)
 
 # Built by concatenation so secret scanners (and `fde-kit doctor`) don't flag test data.
 FAKE_ANTHROPIC_KEY = "sk-ant-" + "api03-" + "x" * 24

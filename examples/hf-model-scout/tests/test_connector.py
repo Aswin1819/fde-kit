@@ -4,6 +4,7 @@ All offline: httpx.MockTransport plays the API; sleeps are captured, not slept.
 """
 
 import json
+import time
 
 import httpx
 import pytest
@@ -24,6 +25,7 @@ from hf_model_scout.connectors import (
     RetryPolicy,
     ServerError,
     TransportError,
+    UnexpectedResponseError,
 )
 from hf_model_scout.connectors.base import derive_idempotency_key
 from hf_model_scout.connectors.ratelimit import Throttle, parse_rate_limit
@@ -100,6 +102,42 @@ def test_401_maps_to_auth_error():
     conn, _ = make(lambda req: httpx.Response(401))
     with pytest.raises(AuthError):
         conn.get_json("/x")
+
+
+def test_403_with_exhausted_rate_limit_waits_like_a_429():
+    # GitHub answers an exhausted window with 403 + x-ratelimit-remaining: 0; it used to raise AuthError.
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        if len(calls) == 1:
+            headers = {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(time.time()) + 2)}
+            return httpx.Response(403, json={"message": "API rate limit exceeded"}, headers=headers)
+        return httpx.Response(200, json=[])
+
+    conn, sleeps = make(handler)
+    assert conn.get_json("/x") == []
+    assert len(calls) == 2 and 0 < sleeps[0] <= 3
+
+
+def test_403_rate_limit_that_persists_is_a_rate_limit_error_not_auth():
+    headers = {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(time.time()) + 1)}
+    conn, _ = make(lambda req: httpx.Response(403, headers=headers))
+    with pytest.raises(RateLimitedError):
+        conn.get_json("/x")
+    conn, _ = make(lambda req: httpx.Response(403, headers={"x-ratelimit-remaining": "40"}))
+    with pytest.raises(AuthError):  # a real permission problem stays an AuthError
+        conn.get_json("/x")
+
+
+def test_html_login_page_is_a_typed_error_with_a_hint():
+    page = "<html><body>Sign in to Contoso SSO</body></html>"
+    conn, _ = make(lambda req: httpx.Response(200, text=page, headers={"content-type": "text/html"}))
+    with pytest.raises(UnexpectedResponseError, match="not JSON \\(text/html\\).*base_url") as exc:
+        conn.get_json("/x")
+    assert isinstance(exc.value, ConnectorError) and exc.value.status == 200
+    with pytest.raises(UnexpectedResponseError):
+        list(conn.paginate("/x"))
 
 
 def test_transport_errors_are_retried_then_wrapped():

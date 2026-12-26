@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://huggingface.co/api/models?direction=-1&expand%5B%5D=downloads&expand%5B%5D=gated&expand%5B%5D=lastModified&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=safetensors&expand%5B%5D=tags&limit=15&pipeline_tag=translation&search=legal&sort=downloads"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "date": "Sat, 26 Dec 2026 04:40:23 GMT",
+      "etag": "W/\"f73-XFJ+sp4a0jA7QjNycZhf7by7DjI\"",
+      "x-powered-by": "huggingface-moon",
+      "x-request-id": "Root=1-6b2f4537-19e29b3049d4900b60fc6cb3",
+      "ratelimit": "\"api\";r=498;t=37",
+      "ratelimit-policy": "\"fixed window\";\"api\";q=500;w=300",
+      "cross-origin-opener-policy": "same-origin",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "access-control-max-age": "86400",
+      "access-control-allow-origin": "https://huggingface.co",
+      "vary": "Origin, Accept-Encoding",
+      "access-control-expose-headers": "X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy",
+      "server-timing": "atlas1-0;dur=5.296231001615524",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 ab8ea6deedbd5a43d4532a9469070864.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "MAA51-P3",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-amz-cf-id": "kQjZJPNrfMiFCd7RN33q12HJzbRicDcCbHgUDpL6P5miV7pW1Caosg==",
+      "strict-transport-security": "max-age=31536000"
+    },
+    "text": "[{\"_id\":\"621ffdc136468d709f17b87b\",\"id\":\"guocheng98/HelsinkiNLP-FineTuned-Legal-es-zh\",\"gated\":false,\"lastModified\":\"2021-06-24T22:54:46.000Z\",\"likes\":2,\"downloads\":140,\"tags\":[\"transformers\",\"pytorch\",\"marian\",\"text2text-generation\",\"translation\",\"es\",\"zh\",\"license:apache-2.0\",\"endpoints_compatible\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"6b0618b69ba87ffc01b332fb\",\"id\":\"Nizafay/nllb-mandinka-legal\",\"gated\":false,\"lastModified\":\"2026-11-26T05:09:55.000Z\",\"likes\":0,\"downloads\":24,\"safetensors\":{\"parameters\":{\"F32\":615073792},\"total\":615073792,\"totalFileSize\":2460354912},\"tags\":[\"safetensors\",\"m2m_100\",\"translation\",\"nllb\",\"mandinka\",\"legal\",\"en\",\"mnk\",\"base_model:sheikhtijan/nllb-mandinka-english\",\"base_model:finetune:sheikhtijan/nllb-mandinka-english\",\"license:cc-by-nc-4.0\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"6a12f3d423a0595aabb99165\",\"id\":\"cs-552-2026-Clanker-Scientists/adaptor-marianmt-fr-en-legal-v3\",\"gated\":false,\"lastModified\":\"2026-05-24T12:49:51.000Z\",\"likes\":0,\"downloads\":23,\"safetensors\":{\"parameters\":{\"F32\":74669178},\"total\":74669178,\"totalFileSize\":298705768},\"tags\":[\"safetensors\",\"marian\",\"translation\",\"legal\",\"finetuned\",\"fr\",\"en\",\"base_model:Helsinki-NLP/opus-mt-fr-en\",\"base_model:finetune:Helsinki-NLP/opus-mt-fr-en\",\"license:mit\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"693fede68771810767b01913\",\"id\":\"ranveer0323/legalis-nllb-hindi-v1\",\"gated\":false,\"lastModified\":\"2025-12-15T11:19:36.000Z\",\"likes\":0,\"downloads\":2,\"tags\":[\"peft\",\"safetensors\",\"translation\",\"legal\",\"nllb\",\"lora\",\"generated_from_trainer\",\"en\",\"hi\",\"dataset:ai4bharat/samanantar\",\"base_model:facebook/nllb-200-distilled-600M\",\"base_model:adapter:facebook/nllb-200-distilled-600M\",\"license:cc-by-nc-4.0\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"62444cea456803e9500b1de7\",\"id\":\"tartuNLP/mtee-legal\",\"gated\":false,\"lastModified\":\"2022-04-27T14:10:34.000Z\",\"likes\":0,\"downloads\":0,\"tags\":[\"fairseq\",\"translation\",\"modularNMT\",\"MTee\",\"legal\",\"et\",\"en\",\"de\",\"ru\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"674823e129884acc074ee2be\",\"id\":\"LegalSign/Llama-3-Freego-8B-Instruct\",\"gated\":\"manual\",\"lastModified\":\"2024-12-11T01:59:10.000Z\",\"likes\":0,\"downloads\":0,\"safetensors\":{\"parameters\":{\"BF16\":8030277632},\"total\":8030277632,\"totalFileSize\":16060613094},\"tags\":[\"peft\",\"safetensors\",\"llama\",\"legal\",\"Taiwan\",\"ROC\",\"patent\",\"translate\",\"translation\",\"zh\",\"en\",\"fr\",\"ko\",\"ja\",\"dataset:rombodawg/Everything_Instruct_Multilingual\",\"dataset:lianghsun/patent-zh_tw-en-translation-dpo\",\"arxiv:1910.09700\",\"base_model:yentinglin/Llama-3-Taiwan-8B-Instruct\",\"base_model:adapter:yentinglin/Llama-3-Taiwan-8B-Instruct\",\"license:llama3\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"67f7ceb610a3de81d5090e1d\",\"id\":\"axondendriteplus/LegalLoRA-IndicTrans2-en_indic\",\"gated\":false,\"lastModified\":\"2025-04-11T10:27:40.000Z\",\"likes\":1,\"downloads\":0,\"tags\":[\"safetensors\",\"legal\",\"translation\",\"en\",\"hi\",\"dataset:Wasserstoff-AI/legalTransEn_Indic\",\"base_model:ai4bharat/indictrans2-en-indic-1B\",\"base_model:finetune:ai4bharat/indictrans2-en-indic-1B\",\"license:mit\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"6a5236229a51be312a76f3c7\",\"id\":\"sandipghimire/X-ALMA-13B-Nepali-Legal-Translator\",\"gated\":false,\"lastModified\":\"2026-07-11T13:19:49.000Z\",\"likes\":0,\"downloads\":0,\"tags\":[\"safetensors\",\"translation\",\"legal\",\"nepali\",\"english\",\"en\",\"ne\",\"base_model:haoranxu/X-ALMA-13B-Group7\",\"base_model:finetune:haoranxu/X-ALMA-13B-Group7\",\"license:other\",\"region:us\"],\"pipeline_tag\":\"translation\"},{\"_id\":\"6a5d0f011f52f8a1ddee0e5f\",\"id\":\"putradananjaya/llama-3-8b-legal-chatbot-ft\",\"gated\":false,\"lastModified\":\"2026-07-19T17:56:11.000Z\",\"likes\":0,\"downloads\":0,\"tags\":[\"text-generation\",\"translation\",\"unsloth\",\"qlora\",\"indonesian\",\"legal\",\"base_model:unsloth/llama-3-8b-Instruct-bnb-4bit\",\"base_model:finetune:unsloth/llama-3-8b-Instruct-bnb-4bit\",\"license:apache-2.0\",\"region:us\"],\"pipeline_tag\":\"translation\"}]"
+  }
+}

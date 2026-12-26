@@ -20,7 +20,7 @@ from typing import Any
 from .connectors.errors import ConnectorError
 from .connectors.hub import KNOWN_TASKS, HuggingFaceHubConnector
 from .licenses import classify, commercially_usable, extract_license
-from .llm import LLMClient, complete_json, get_llm
+from .llm import LLMClient, complete_json, get_llm, session
 from .observability import get_logger, span
 
 log = get_logger("scout")
@@ -147,8 +147,10 @@ classifier) is not a fit, however popular. The id, task, hints (tags and trainin
 model does. Return fewer than TOP_K rather than pad the list with weak fits. If no candidate does the exact
 job, pick the best bases to fine-tune (or zero-shot classifiers) and say so plainly in "why" and "risks".
 Use only ids from CANDIDATES. Ground every claim in the given facts; do not invent benchmarks.
-Reply with JSON only: {"shortlist": [{"id": "<candidate id>", "why": "<max 200 chars, cite concrete facts>",
-"risks": ["<short risk>", ...]}]}"""
+Be brief: the reader sees each model's facts next to your text. "why" is one sentence (max 140 chars) on fit,
+citing the deciding facts; "risks" has at most 3 items of max 70 chars, most important first.
+Reply with JSON only: {"shortlist": [{"id": "<candidate id>", "why": "<max 140 chars>",
+"risks": ["<max 70 chars>", ...]}]}"""
 
 
 #: Shapes checked before the code-side validation; a mismatch gets one retry that names the problem.
@@ -219,6 +221,7 @@ class Candidate:
     flags: list[str] = field(default_factory=list)
     hints: list[str] = field(default_factory=list)
     language_match: bool | None = None
+    size_from_name: bool = False
 
     @property
     def url(self) -> str:
@@ -234,9 +237,14 @@ def _validate_requirements(raw: dict[str, Any]) -> Requirements:
         task = "text-generation"
     langs = []
     for lang in raw.get("languages") or []:
-        code = LANG_NAMES.get(str(lang).lower(), str(lang).lower()[:2])
-        if code in ISO_LANGS and code not in langs:
-            langs.append(code)
+        name = str(lang).strip().lower()
+        # Only exact codes or known names: cutting "tlh" (Klingon) to "tl" used to search for Tagalog.
+        code = LANG_NAMES.get(name, name)
+        if code in ISO_LANGS:
+            if code not in langs:
+                langs.append(code)
+        elif name:
+            warnings.append(f"language {lang!r} has no Hub language tag; results are not filtered by it")
     max_b = raw.get("max_params_b")
     try:
         max_b = float(max_b) if max_b not in (None, "", "null") else None
@@ -288,10 +296,24 @@ def _hints(tags: list[str], task: str | None) -> list[str]:
     return out
 
 
+#: "Hy-MT3-1.8B-GGUF" -> 1.8, "Vela-2.0-0.3B" -> 0.3, "MiniLM-300M" -> 0.3. GGUF repos often lack metadata.
+_SIZE_IN_NAME = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*([bm])(?![a-z])", re.I)
+
+
+def params_from_name(model_id: str) -> float | None:
+    """Parameter count (billions) written in a model's name, or None. Used only when metadata is missing."""
+    found = _SIZE_IN_NAME.findall(model_id.rsplit("/", 1)[-1])
+    if not found:
+        return None
+    value, unit = found[-1]
+    return round(float(value) / (1000 if unit.lower() == "m" else 1), 3)
+
+
 def _to_candidate(m: dict[str, Any]) -> Candidate:
     lic = extract_license(m)
     tags = [t for t in (m.get("tags") or []) if isinstance(t, str)]
     total = (m.get("safetensors") or {}).get("total")
+    estimated = None if total else params_from_name(m["id"])
     return Candidate(
         id=m["id"],
         task=m.get("pipeline_tag"),
@@ -300,7 +322,8 @@ def _to_candidate(m: dict[str, Any]) -> Candidate:
         license=lic,
         license_class=classify(lic),
         gated=bool(m.get("gated")),
-        params_b=round(total / 1e9, 3) if total else None,
+        params_b=round(total / 1e9, 3) if total else estimated,
+        size_from_name=estimated is not None,
         languages=[t for t in tags if t in ISO_LANGS] + (["multilingual"] if "multilingual" in tags else []),
         last_modified=m.get("lastModified"),
         hints=_hints(tags, m.get("pipeline_tag")),
@@ -386,6 +409,8 @@ def filter_and_rank(
             c.flags.append("gated: accept terms on the Hub before download")
         if req.max_params_b is not None and c.params_b is None:
             c.flags.append("size unknown (no safetensors metadata)")
+        elif c.size_from_name:
+            c.flags.append("size read from the model name (no safetensors metadata)")
         age = _age_days(c.last_modified, today)
         if age is not None and age > 730:
             c.flags.append(f"not updated in {age // 365} years")
@@ -463,6 +488,26 @@ def write_rationale(
 
 
 # ---------------------------------------------------------------- entry point
+class ScoutInputError(ValueError):
+    """The use case is too short or too long to act on. Raised before any LLM or Hub call."""
+
+
+MIN_USE_CASE_CHARS = 12  # letters/digits: counts CJK text, which has no spaces, fairly
+MAX_USE_CASE_CHARS = 4000
+
+
+def check_use_case(use_case: str) -> str:
+    text = " ".join(str(use_case or "").split())
+    if len(re.findall(r"\w", text)) < MIN_USE_CASE_CHARS:
+        raise ScoutInputError(
+            "describe the job in a sentence, e.g. "
+            '"Classify German support tickets by urgency, commercial, self-hosted".'
+        )
+    if len(text) > MAX_USE_CASE_CHARS:
+        raise ScoutInputError(f"the use case is {len(text)} characters; keep it under {MAX_USE_CASE_CHARS}.")
+    return text
+
+
 def scout(
     use_case: str,
     *,
@@ -474,16 +519,17 @@ def scout(
 ) -> dict[str, Any]:
     from .fake import fake_responder
 
+    use_case = check_use_case(use_case)
     llm = llm or get_llm(fake_responder)
     own_hub = hub is None
     hub = hub or HuggingFaceHubConnector()
     try:
-        with span("scout.run", llm=llm.name):
+        with span("scout.run", llm=llm.name), session(llm) as s:  # claude_code: one CLI start for both calls
             calls_before = hub.request_count
-            req = parse_requirements(use_case, llm)
+            req = parse_requirements(use_case, s)
             cands, warnings = gather_candidates(req, hub)
             ranked, excluded = filter_and_rank(cands, req, today)
-            shortlist, hallucinated = write_rationale(req, ranked[:rationale_pool], llm, top_k)
+            shortlist, hallucinated = write_rationale(req, ranked[:rationale_pool], s, top_k)
             if not shortlist:
                 warnings.append("no candidate passed the filters; loosen the size cap or license requirement")
             return {

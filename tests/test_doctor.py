@@ -108,3 +108,25 @@ def test_unhashable_dataset_id_is_a_finding_not_a_crash(tmp_path):
     d.mkdir(parents=True)
     (d / "x.jsonl").write_text('{"id": ["a"], "input": "hi"}\n', encoding="utf-8")
     assert any("must be a string" in f.message for f in check_eval_datasets(tmp_path))
+
+
+def test_email_addresses_in_cassettes_are_flagged_for_review(repo):
+    # Scenario: a recorded ticket body carried a customer's email. The recorder scrubs keys, not free text.
+    cassettes = repo / "tests/fixtures/cassettes"
+    body = {"text": '[{"body": "Call me back, jane.doe@contoso-mail.com", "bot": "builds@noreply.github.com"}]'}
+    (cassettes / "GET_api_tickets_1.json").write_text(json.dumps({"response": body}), encoding="utf-8")
+    (cassettes / "GET_api_users_2.json").write_text('{"email": "ana@example.com", "x": "a@b.test"}', encoding="utf-8")
+    findings = [f for f in run_doctor(repo) if f.check == "fixtures"]
+    warns = [f for f in findings if f.level == "warn"]
+    assert len(warns) == 1 and "GET_api_tickets_1.json (1)" in warns[0].message
+    assert "GET_api_users_2" not in warns[0].message  # placeholder domains are fine
+    assert "ok" in [f.level for f in findings]
+
+
+def test_one_anthropic_key_is_reported_once(repo):
+    # Hand-over scenario: an sk-ant- key was also reported as an "OpenAI-style key" (two errors, one secret).
+    (repo / ".env.example").write_text("ANTHROPIC_API_KEY=sk-ant-api03-" + "A" * 40 + "\n", encoding="utf-8")
+    secrets = [f for f in run_doctor(repo) if f.check == "secrets" and f.level == "error"]
+    assert len(secrets) == 1 and "Anthropic" in secrets[0].message
+    (repo / ".env.example").write_text("OPENAI_API_KEY=sk-proj-" + "b" * 40 + "\n", encoding="utf-8")
+    assert any("OpenAI" in f.message for f in run_doctor(repo) if f.check == "secrets")
