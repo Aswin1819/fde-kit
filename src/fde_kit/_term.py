@@ -7,6 +7,7 @@ VT mode is enabled once so ANSI codes render in a plain console.
 
 from __future__ import annotations
 
+import codecs
 import os
 import sys
 from typing import TextIO
@@ -73,3 +74,33 @@ def warning(message: str, stream: TextIO | None = None) -> None:
     stream = stream or sys.stderr
     color = use_color(stream)
     print(f"{style('warning:', 'bold', 'yellow', enabled=color)} {message}", file=stream)
+
+
+# Same code as the generated repo's console.py (edge case E21: cp1252 pipes on Windows).
+def _is_utf8(encoding: str | None) -> bool:
+    try:
+        return codecs.lookup(encoding or "").name == "utf-8"
+    except LookupError:
+        return False
+
+
+def utf8_stdio() -> None:
+    """Make stdout and stderr write UTF-8, unless the user chose an encoding.
+
+    ``PYTHONIOENCODING`` wins when set: it is an explicit choice. Streams that are
+    already UTF-8 (a modern Windows console, Linux and macOS terminals, ``PYTHONUTF8=1``)
+    are left alone. Unencodable characters (lone surrogates) become backslash escapes
+    instead of crashing.
+    """
+    if os.environ.get("PYTHONIOENCODING"):
+        return
+    for stream in (sys.stdout, sys.stderr):
+        if stream is None or _is_utf8(getattr(stream, "encoding", None)):
+            continue
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:  # a replaced stream that is not a TextIOWrapper
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="backslashreplace")
+        except (ValueError, OSError):  # e.g. a detached stream
+            continue

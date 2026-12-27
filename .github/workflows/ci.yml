@@ -28,6 +28,10 @@ jobs:
 
   test:
     runs-on: ${{ matrix.os }}
+    # macOS runners are sometimes not available at all ("job was not acquired"): that must not
+    # turn the run red, so the macOS job is advisory and capped. Its result still shows per job.
+    continue-on-error: ${{ matrix.advisory || false }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +40,7 @@ jobs:
         include:  # macOS paths and case-insensitive file names, on one Python version
           - os: macos-latest
             python-version: "3.12"
+            advisory: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

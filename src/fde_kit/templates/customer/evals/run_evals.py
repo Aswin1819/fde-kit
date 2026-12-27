@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from __PACKAGE__.console import utf8_stdio  # noqa: E402
 from __PACKAGE__.evals import (  # noqa: E402
     LLMJudge,
     check_gate,
@@ -36,6 +37,7 @@ from __PACKAGE__.workflow import fake_responder, summarize_record  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_stdio()
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default=str(ROOT / "evals" / "datasets" / "smoke.jsonl"))
     ap.add_argument("--out", default=None, help="default: evals/reports (fake/API) or evals/reports/claude_code")

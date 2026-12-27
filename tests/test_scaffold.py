@@ -193,7 +193,7 @@ def test_long_windows_path_gets_a_path_limit_hint(tmp_path, capsys, monkeypatch)
 
     monkeypatch.setenv("NO_COLOR", "1")
     monkeypatch.setattr(cli, "scaffold", too_long)
-    monkeypatch.setattr(cli.os, "name", "nt")
+    monkeypatch.setattr(cli, "_on_windows", lambda: True)
     deep = tmp_path / ("d" * 200)
     assert main(["new", "Acme", "--dir", str(deep)]) == 2
     assert "260 characters" in capsys.readouterr().err

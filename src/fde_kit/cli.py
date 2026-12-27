@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from ._term import error, style, use_color, warning
+from ._term import error, style, use_color, utf8_stdio, warning
 from .doctor import exit_code, findings_json, format_findings, run_doctor
 from .scaffold import Names, ScaffoldError, scaffold
 
@@ -56,6 +56,11 @@ Run `fde-kit <command> --help` for each command's options and examples.
 WINDOWS_SAFE_DIR = 160
 
 
+def _on_windows() -> bool:
+    """A function, so tests can fake Windows without patching ``os.name`` (pathlib reads it)."""
+    return os.name == "nt"
+
+
 def _venv_commands() -> tuple[str, str]:
     if os.name == "nt":
         return ("python -m venv .venv", r".venv\Scripts\python -m pip install -e .[dev]")
@@ -73,7 +78,7 @@ def _cmd_new(args: argparse.Namespace) -> int:
         return EXIT_USAGE
     except OSError as exc:
         hint = "Check the folder path and your permissions."
-        if os.name == "nt" and len(str(dest.resolve())) > WINDOWS_SAFE_DIR:
+        if _on_windows() and len(os.path.abspath(dest)) > WINDOWS_SAFE_DIR:
             hint = (
                 "Windows paths stop at 260 characters and the repo nests up to ~90 deep: "
                 "use a shorter --dir, or turn on long paths in Windows."
@@ -187,6 +192,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

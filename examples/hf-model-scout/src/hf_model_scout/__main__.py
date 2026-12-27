@@ -7,6 +7,7 @@ import json
 import sys
 
 from .connectors.errors import ConnectorError
+from .console import utf8_stdio
 from .llm import LLMError
 from .observability import configure_logging
 from .scout import ScoutInputError, render_markdown, scout
@@ -16,6 +17,7 @@ EXIT_EMPTY, EXIT_USAGE, EXIT_BACKEND = 1, 2, 3
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_stdio()
     ap = argparse.ArgumentParser(prog="hf_model_scout", description=__doc__)
     ap.add_argument("use_case", help="plain-English description of the ML need")
     ap.add_argument("--top", type=int, default=5, help="how many models to return (1-10)")

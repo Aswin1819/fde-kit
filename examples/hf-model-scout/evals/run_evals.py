@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT / "src"))
 os.environ.setdefault("FDE_FIXTURES", "auto")
 
 from hf_model_scout.connectors.hub import HuggingFaceHubConnector  # noqa: E402
+from hf_model_scout.console import utf8_stdio  # noqa: E402
 from hf_model_scout.evals import LLMJudge, check_gate, load_dataset, run_eval, subset  # noqa: E402
 from hf_model_scout.evals.scorers import Score, exact_match  # noqa: E402
 from hf_model_scout.fake import fake_responder  # noqa: E402
@@ -193,6 +194,7 @@ def baseline_markdown(b: dict, llm_name: str) -> str:
 
 # ------------------------------------------------------------------ main
 def main(argv: list[str] | None = None) -> int:
+    utf8_stdio()
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default=str(ROOT / "evals" / "datasets" / "use_cases.jsonl"))
     ap.add_argument("--out", default=None, help="default: evals/reports (fake/API) or evals/reports/claude_code")
