@@ -134,7 +134,7 @@ The license and grounding guarantees are enforced in code and do not depend on t
 | `docs/LEARNING.md` | reading order, design decisions, exercises |
 | `docs/DECISIONS.md` | scored decisions (target API, templating, eval stack, LLM backends, latency, edge cases) |
 | `docs/scenarios.md` | seven real-world scenarios run end to end (scaffold, real API, bad API, latency, hand-over...) |
-| `docs/edge-cases.md` | 57 edge cases: expected, actual, fix and the regression test |
+| `docs/edge-cases.md` | 58 edge cases: expected, actual, fix and the regression test |
 | `docs/guide/` | the learning guide (`fde-kit-guide.pdf`) and its reproducible build |
 | `docs/images/` | the README demo (rendered from a real CLI run) and the banner, with the scripts that draw them |
 | `docs/design/` | design tokens (slate, Inter, semantic colours, blue accent), fonts and a WCAG contrast check |

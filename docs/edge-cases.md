@@ -2,7 +2,7 @@
 
 Every case below was run on this machine (Windows 11, Python 3.12) through the real entry points, or, where
 the failure cannot be produced on demand, through a unit test that plays it. "Fix" names the regression
-test that guards it; all fixes are in commit 54520e8. Scenarios that found them:
+test that guards it. Fixes are in commit 54520e8, except E06c, E21 and G26 (commit 015836d). Scenarios that found them:
 [scenarios.md](scenarios.md). Decisions: [DECISIONS.md](DECISIONS.md) D11-D15.
 
 Status: **ok** = already right; **fixed** = was wrong, now right, with a test; **decided** = a judgement
@@ -18,6 +18,7 @@ call, recorded in D15; **deferred** = known, not changed.
 | E04 | name starts with a digit (`11x`) | error that says to pass `--package` | that error, exit 2; works with `--package elevenx_fde` | ok |
 | E05 | accented name "Café Olé GmbH" | `cafe-ole-gmbh-fde` | `caf-ol-gmbh-fde` (letters lost) | fixed: `test_names[Café Olé GmbH...]` |
 | E06 | 290-character name | repo created, or a clear message | `WinError 3` (path over 260 characters) | fixed: slug capped at 40; `test_long_customer_names_are_capped_at_whole_words` |
+| E06c | the E06b test on Linux and macOS | passes everywhere | crashed in CI on Python 3.13: faking `os.name = "nt"` made pathlib build a `WindowsPath` | fixed: the check sits behind `_on_windows()`, which the test patches |
 | E06b | deep `--dir` on Windows | hint that names the path limit | "check your permissions" | fixed: `test_long_windows_path_gets_a_path_limit_hint` |
 | E07 | `--package class` (a Python keyword) | error that says it is a keyword | "not a valid identifier" | fixed: message names the keyword; `test_rejects_empty_and_bad_package` |
 | E08 | `--package my-pkg` | clear error | clear error, exit 2 | ok |
@@ -33,7 +34,7 @@ call, recorded in D15; **deferred** = known, not changed.
 | E18 | `doctor --json` | valid JSON | a list of 16 findings | ok |
 | E19 | an `sk-ant-` key in `.env.example` | one error | two errors (also "OpenAI-style key") | fixed: `test_one_anthropic_key_is_reported_once` |
 | E20 | email address in a recorded fixture | warning that names the file | not checked | fixed: `test_email_addresses_in_cassettes_are_flagged_for_review` |
-| E21 | `Café` printed through a pipe on Windows | readable | `Caf�` in some shells | deferred (D15): console output is correct |
+| E21 | `Café` printed through a pipe on Windows | readable UTF-8 | Windows pipes use cp1252: `Caf�` for a UTF-8 reader, and a crash (`UnicodeEncodeError`) for a name outside cp1252 such as "Łódź" | fixed (D16): stdout and stderr switch to UTF-8 unless `PYTHONIOENCODING` is set; `tests/test_encoding.py`, template `test_console.py` |
 
 ## A generated project
 
@@ -64,7 +65,7 @@ call, recorded in D15; **deferred** = known, not changed.
 | G23 | model refuses | `LLMRefusal`, no retry | as expected | ok: `test_claude_code_refusal` |
 | G24 | CI with no API key | fake LLM, never the subscription | as expected | ok: `test_ci_never_uses_the_subscription` |
 | G25 | email or card number in a prompt | redacted before it leaves the process | as expected | ok: `test_claude_code_command_env_and_parsing`, `test_session_reuses_one_process...` |
-| G26 | macOS and Linux paths | tests pass | Linux and Windows in CI; macOS not run | fixed: CI now has a macOS job (runs after push) |
+| G26 | macOS and Linux paths | tests pass | Linux and Windows pass in CI; the first macOS job never got a runner ("job was not acquired", GitHub capacity) | open (D16): the macOS job is now advisory with a 20-minute cap; macOS is still unverified |
 
 ## The worked example (`hf-model-scout`)
 
@@ -80,4 +81,4 @@ call, recorded in D15; **deferred** = known, not changed.
 | X08 | `--top 0` | usage error | empty list | fixed: same test |
 | X09 | a request still pays two CLI start-ups | one per request | two (about 9 s) | fixed: `test_one_scout_run_uses_one_llm_session_for_both_calls` |
 
-Totals: 57 cases. 37 were already right; 19 fixed, each with a regression test; 1 deferred.
+Totals: 58 cases. 37 were already right; 20 fixed, each with a regression test; 1 open (G26, waiting on a macOS runner).

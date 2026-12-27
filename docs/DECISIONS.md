@@ -180,4 +180,27 @@ are no longer cut to two letters ("tlh", Klingon, used to become "tl", Tagalog);
 | 403 with an exhausted rate-limit window | treated as 429 (wait, retry, then `RateLimitedError`) | GitHub and others use 403 this way; reporting `AuthError` sent people after credentials |
 | Use cases shorter than 12 letters or digits | refused before any call (exit 2) | an empty request used to spend two calls and return nonsense; counting characters keeps CJK text working |
 | The example CLI when the Hub or the LLM fails | one-line error, exit 3 | a traceback is not something to show a product team |
-| Pipe output encoding on Windows (`Café` shows as `Caf�` when piped) | not changed | it only affects piped output in some shells; a real console shows it correctly |
+| Pipe output encoding on Windows (`Café` shows as `Caf�` when piped) | first deferred; fixed in D16 | a real console was fine, but a pipe also crashed on names outside cp1252 |
+
+## D16. UTF-8 on Windows pipes, and an advisory macOS job
+
+**Encoding.** A Windows pipe or redirect gets the ANSI code page (cp1252), not UTF-8. "Café" then
+reaches a UTF-8 reader (Git Bash, a file opened as UTF-8, another Python process) as "Caf�", and a
+name outside cp1252 ("Łódź", "株式会社") crashes the CLI with `UnicodeEncodeError`.
+
+| Option | Fixes the crash | Readable in UTF-8 readers | Respects the user's choice | Total |
+|---|---|---|---|---|
+| Leave it (old D15) | 1 | 1 | 5 | 7 |
+| `errors="replace"` on the code page | 5 | 2 ("?" instead of letters) | 5 | 12 |
+| **Switch stdout/stderr to UTF-8 (`backslashreplace`) unless `PYTHONIOENCODING` is set** | 5 | 5 | 4 | **14** |
+
+Chosen: the third, in the kit (`_term.utf8_stdio`) and in generated repos (`console.utf8_stdio`, called
+by every entry point). Streams that are already UTF-8 are untouched. Cost: Windows PowerShell 5.1
+decodes native output with its own console encoding, so it may show "CafÃ©" when piping; set
+`[Console]::OutputEncoding = [Text.UTF8Encoding]::new()` there, or `PYTHONIOENCODING=cp1252:replace`
+to get the old bytes back.
+
+**macOS CI.** The first macOS job failed after 15 minutes because GitHub never assigned it a runner;
+none of the code ran. A job that cannot start should not make every run red, so the macOS entry is
+`continue-on-error` with a 20-minute cap. Its own result stays visible per job. macOS stays unverified
+until a run gets a runner.

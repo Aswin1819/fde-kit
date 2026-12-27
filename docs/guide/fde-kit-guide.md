@@ -53,7 +53,7 @@ The CLI does not generate code with clever logic. It copies a folder and replace
 That keeps the template easy to read: the files in `src/fde_kit/templates/customer/` look like normal
 Python, with placeholders such as `__PACKAGE__` in them.
 
-![Scaffold flow: from customer name to 46 files](diagrams/scaffold.svg)
+![Scaffold flow: from customer name to 48 files](diagrams/scaffold.svg)
 
 The placeholders (called tokens) are:
 
@@ -587,7 +587,7 @@ example. Each one found something; every fix has a regression test. The full wri
 | 4 | Make the LLM step good and fast | p50 19.2 s → 13.4 s |
 | 5 | A product team uses the worked example | 5 fixes |
 | 6 | Hand-over day | 3 fixes |
-| 7 | Odd names and machines | 6 fixes |
+| 7 | Odd names and machines | 8 fixes; macOS still open |
 
 ### Scenario 1: day 1
 
@@ -671,11 +671,17 @@ key was reported twice. `doctor` now also warns about email addresses inside rec
 What broke: "Café Olé GmbH" became `caf-ol-gmbh`. Accents now fold to plain letters (`cafe-ole-gmbh`).
 A 290-character name passed Windows' 260-character path limit. Names are now capped at 40 characters,
 and a folder that is too deep gets a hint. A keyword package name and a name in a non-Latin script now
-get accurate messages. macOS was not available, so the kit's CI now runs a macOS job.
+get accurate messages. macOS was not available, so the kit's CI gained a macOS job. Its first run never
+got a GitHub runner, so the job is now advisory and macOS is still unverified.
+
+One more Windows case: a pipe or redirect uses the cp1252 code page, not UTF-8. "Café" arrived as "Caf�",
+and a name such as "Łódź" crashed the CLI. The kit and generated repos now switch their output to UTF-8
+(`utf8_stdio()`), unless `PYTHONIOENCODING` says otherwise.
 
 ### All edge cases, in plain English
 
-57 cases were checked: 37 were already right, 19 were fixed (each with a test), and 1 was deferred.
+58 cases were checked: 37 were already right, 20 were fixed (each with a test), and 1 is open: macOS,
+waiting for a GitHub runner.
 The main ones:
 
 | What happened | What it does now |
@@ -696,7 +702,8 @@ The main ones:
 | Klingon was searched as Tagalog | warning, no wrong filter |
 | A missing CLI printed a traceback | one line, exit code 3 |
 | Every request started the CLI twice | once |
-| Piped output on Windows shows `Caf�` | deferred: the console shows it correctly |
+| Piped output on Windows showed `Caf�`, or crashed on "Łódź" | UTF-8 output |
+| The macOS CI job never got a runner | advisory job; macOS still unverified |
 
 Retries, rate limits, timeouts, login expiry, budgets, refusals, CI without keys and PII redaction were
 already right. Each is listed with its test in `docs/edge-cases.md`.

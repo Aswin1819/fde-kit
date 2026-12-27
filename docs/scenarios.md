@@ -17,7 +17,7 @@ server when the point was to make an API misbehave. Edge cases found here are li
 | 4 | Make the LLM step good and fast | worked example eval (12 cases) | ~110 over 5 runs | targets met (p50 13.4 s) |
 | 5 | A product team uses the worked example | `python -m hf_model_scout` | 10 | passed after 5 fixes |
 | 6 | Hand-over day | `pre-commit`, `doctor --strict` | 0 | passed after 3 fixes |
-| 7 | Odd names and machines | `fde-kit new` edge sweep | 0 | passed after 6 fixes |
+| 7 | Odd names and machines | `fde-kit new` edge sweep | 0 | passed after 8 fixes; macOS open |
 
 ---
 
@@ -29,7 +29,7 @@ server when the point was to make an API misbehave. Edge cases found here are li
   the offline eval gate pass, `doctor` lists only the TODOs a person must fill in.
 
 ```text
-fde-kit new "Northwind Freight" --git       0.7 s, 46 files, package northwind_freight_fde
+fde-kit new "Northwind Freight" --git       0.7 s, 48 files, package northwind_freight_fde
 python -m venv .venv; pip install -e .[dev]  1 min 40 s (network)
 pytest                                        110 passed, 2 skipped (live tests), 0.9 s
 FDE_FAKE_LLM=1 python evals/run_evals.py --gate   quality gate passed
@@ -168,4 +168,9 @@ than dropped: dropping them would hide many well-known older models. See DECISIO
   limit.
 
 Smaller ones: a keyword package name and a name in non-Latin script now get accurate messages.
-macOS was not available here; the kit's CI now runs one macOS job next to Linux and Windows.
+macOS was not available here, so the kit's CI gained a macOS job. Its first run never got a GitHub runner,
+so macOS is still unverified; the job is now advisory (DECISIONS D16). The same CI run caught a test of
+mine that faked Windows by patching `os.name`, which crashed on Linux; it now patches a helper.
+
+A follow-up pass fixed the one deferred case: on Windows, piped output used cp1252, so "Café" arrived as
+"Caf�" and "Łódź" crashed the CLI. Output to pipes is now UTF-8.

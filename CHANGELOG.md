@@ -15,11 +15,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   pass rate 83.3% -> 91.7% under the same Opus judge. See `docs/scenarios.md` (scenario 4) and D11-D13.
 
 ### Added (real-world scenarios)
-- `docs/scenarios.md` (7 scenarios run end to end) and `docs/edge-cases.md` (57 cases, 19 fixed with tests).
+- `docs/scenarios.md` (7 scenarios run end to end) and `docs/edge-cases.md` (58 cases, 20 fixed with tests).
 - Generated repos ship `.pre-commit-config.yaml` (hygiene hooks, private-key check, ruff).
 - `UnexpectedResponseError` for a 2xx answer that is not JSON (an SSO login page, a proxy error).
 - `fde-kit doctor` warns about email addresses left in recorded fixtures.
-- Kit CI runs one macOS job.
+- Kit CI runs one macOS job (advisory: GitHub sometimes has no macOS runner).
+- The kit CLI and generated repos write UTF-8 to pipes on Windows (was cp1252: `Caf�`, or a crash on
+  names such as "Łódź"); `PYTHONIOENCODING` still wins. Generated repos gain `console.py`.
+- The path-limit test no longer fakes `os.name`, which broke it on Linux with Python 3.13.
 
 ### Fixed (real-world scenarios)
 - Accented customer names fold to plain letters (`cafe-ole-gmbh`, not `caf-ol-gmbh`); slugs are capped at
